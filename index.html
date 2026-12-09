@@ -265,13 +265,39 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .refnav button{background:#39273b;color:#f3dfc9;border:1px solid #a3876d;min-height:32px;padding:4px}
 @media(min-width:800px){.board .tablewrap{max-width:900px;margin:auto}.controls-grid{max-width:900px;margin:auto!important}.board .statusbar{max-width:880px;margin:auto}.board .message{max-width:850px}}
 @media(max-height:650px){.foreground-hand{bottom:29%}.deal-phase .foreground-hand{bottom:26%}.controls-grid .phasehint{display:none}.controls-grid button{min-height:32px}.controls-grid .preview .loss-grid{max-height:85px}}
+/* v0.18: printed table slots themselves are the resting card backs.
+   The hit target is transparent; only the moving deal/choice sprite is painted. */
+.tablewrap .table-slot .choice-back,.tablewrap .table-slot .op-back{position:relative;background:none!important;border:0!important;box-shadow:none!important;filter:none;clip-path:none;opacity:1}
+.tablewrap .table-slot .choice-back:after,.tablewrap .table-slot .op-back:after{content:"";position:absolute;inset:0;background:url('card-back.svg') center/100% 100% no-repeat;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);opacity:0;pointer-events:none}
+.deal-motion .op-area .table-slot>*,.deal-motion .you-area .table-slot>*{animation:none}
+.deal-motion .op-area .table-slot>*:after{animation:deal-printed-op .46s ease-out both}
+.deal-motion .you-area .table-slot>*:after{animation:deal-printed-you .46s ease-out both}
+.deal-motion .table-slot:nth-child(2)>*:after{animation-delay:.09s}.deal-motion .table-slot:nth-child(3)>*:after{animation-delay:.18s}
+@keyframes deal-printed-op{0%{opacity:0;transform:translate(120%,-100%) rotate(20deg) scale(.65)}20%{opacity:1}82%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes deal-printed-you{0%{opacity:0;transform:translate(100%,100%) rotate(-20deg) scale(.65)}20%{opacity:1}82%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+.tablewrap .picking .chosen,.tablewrap .picking .unchosen{animation:none}
+.tablewrap .picking .chosen:after{animation:printed-pick .38s ease-in both}
+.tablewrap .picking .unchosen:after{animation:printed-discard .38s ease-in both}
+@keyframes printed-pick{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(230%) scale(1.3)}}
+@keyframes printed-discard{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(100%) rotate(15deg) scale(.6)}}
+.tablewrap .choice-back:focus-visible{outline:2px solid #f4d4a0;outline-offset:2px}
+.tablewrap .choice-back:disabled{opacity:1}
+/* Larger stacks, still one rendered disc per chip */
+.soul-stack{width:clamp(23px,5.8cqw,40px);height:calc(15px + var(--count)*4px)}
+.soul-disc{bottom:calc(var(--level)*4px);height:15px;min-height:12px;max-height:19px;border-width:1.5px;box-shadow:0 3px 0 #502232,0 4px 3px #0008}
+.soul-disc.blue{box-shadow:0 3px 0 #173451,0 4px 3px #0008}
+.reserve{width:24%}.reserve-stacks{gap:4px;min-height:32px}
+.tablewrap .potchips{gap:3px;min-height:38px}
+.tablewrap .centerline{width:38%}
+.tablewrap .pot{padding:4px}
+@media(prefers-reduced-motion:reduce){.deal-motion .table-slot>*:after,.tablewrap .picking .choice-back:after{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.17</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.18</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
