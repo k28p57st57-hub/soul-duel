@@ -200,13 +200,29 @@ body{background:#17121d;color:#eadbca}header small{color:#c5adbc}.board{backgrou
 .opponent-hand{top:11%}
 .foreground-hand{bottom:2%;z-index:5}
 .foreground-hand .center{width:clamp(55px,19cqw,125px)}
+/* v0.15 portrait-first framing; common table plane stays synchronized */
+.tablewrap{aspect-ratio:.86;--table-top:35%;--table-height:100%;--zoom:1.75}
+.table-art,.tablewrap .op-area,.tablewrap .you-area{width:175%;top:var(--table-top);height:var(--table-height)}
+.opponent-figure{top:2%;width:57%;height:48%;z-index:0;transform:translateX(-50%);overflow:visible}
+.opponent-figure img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 7px #0007)}
+.tablewrap .centerline{top:65.3%;width:32%}
+.tablewrap .op-area .table-slot{top:11%;height:11.3%;width:11%}
+.tablewrap .op-area .slot-0{left:34.4%}.tablewrap .op-area .slot-1{left:44.5%}.tablewrap .op-area .slot-2{left:54.4%}
+.tablewrap .you-area .table-slot{top:39.3%;height:13.8%;width:14%}
+.tablewrap .you-area .slot-0{left:30.25%}.tablewrap .you-area .slot-1{left:43.05%}.tablewrap .you-area .slot-2{left:55.75%}
+.opponent-hand{top:31%;left:75%}.opponent-hand .op-back{width:clamp(24px,7cqw,48px)}
+.foreground-hand{bottom:2%;width:86%;gap:12px}.foreground-hand .center{width:clamp(68px,24cqw,155px)}
+/* While choosing with a kept card, reserve the central slots for the three choices. */
+.deal-phase .foreground-hand{left:11%;bottom:3%;width:20%;gap:0}.deal-phase .foreground-hand .center{width:clamp(44px,16cqw,105px)}
+.flipcard{width:clamp(58px,19vw,115px)}
+.tablewrap .player-side:last-child .sidehead{bottom:0;z-index:6}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 円卓版 v0.14</small>
+    <small>能力なしプレイテスト / 円卓版 v0.15</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -491,8 +507,9 @@ function matchupCells(){
   return `<div class="matrix">${cells.map(c=>`<div class="cell"><h4>${c.title}</h4><div class="mini-cards" style="justify-content:center">${c.cards.map(x=>cardHtml(x,true)).join('')}</div><p>${c.txt}</p></div>`).join('')}</div>`;
 }
 let lastDealState=null,lastDealTurn=-1,lastRenderPhase="";
+const UI_ASSETS={opponentPortrait:'opponent.png',fallbackPortrait:'data:image/svg+xml,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 320\"><path d=\"M21 320L29 174Q35 142 86 133L154 133Q205 142 211 174L219 320Z\" fill=\"#39233e\" stroke=\"#b49a86\" stroke-width=\"3\"/><path d=\"M91 125L85 145L120 187L155 145L149 125\" fill=\"#c7af99\" stroke=\"#251a27\" stroke-width=\"2\"/><ellipse cx=\"120\" cy=\"76\" rx=\"46\" ry=\"58\" fill=\"#d5c1a9\" stroke=\"#231822\" stroke-width=\"3\"/><path d=\"M77 144L120 195L163 144M120 195V320M52 186L59 320M188 186L181 320\" fill=\"none\" stroke=\"#a18a7c\" stroke-width=\"3\"/><path d=\"M82 55Q120 12 158 55\" stroke=\"#39233e\" stroke-width=\"5\" fill=\"none\"/></svg>")};
 function render(){
-  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure" aria-hidden="true"><svg viewBox="0 0 180 150"><path d="M13 145V106Q13 78 64 76L116 76Q167 78 167 106V145Z" fill="#39233e" stroke="#b49a86" stroke-width="2"/><path d="M63 78L90 109L117 78L104 69H76Z" fill="#b9a795"/><ellipse cx="90" cy="43" rx="31" ry="39" fill="#d5c1a9" stroke="#231822" stroke-width="3"/><path d="M65 80L90 116L115 80M90 116V145" fill="none" stroke="#a18a7c" stroke-width="2"/></svg></div><div class="table-art" aria-hidden="true"></div><div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
+  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure"><img id="opponentPortrait" src="${UI_ASSETS.opponentPortrait}" alt="対戦相手" onerror="this.onerror=null;this.src=UI_ASSETS.fallbackPortrait"></div><div class="table-art" aria-hidden="true"></div><div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
     <div class="player-side"><div class="sidehead"><span>OPPONENT${g.phase==='choice'&&g.h[1].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${soulBar(1)}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     <div class="centerline"><div class="pot"><label>最終BET / 有効 ${Math.min(...g.bet)} 枚</label><div class="betgroup redside"><b>CPU ${g.bet[1]}</b><div class="potchips">${chipSquares(g.bet[1],'red')}</div></div><div class="betgroup"><b>YOU ${g.bet[0]}</b><div class="potchips">${chipSquares(g.bet[0],'blue')}</div></div></div></div>
     <div class="player-side"><div class="sidehead"><span>PLAYER${g.phase==='choice'&&g.h[0].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${soulBar(0)}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
