@@ -112,7 +112,7 @@ header{margin-bottom:5px;align-items:center}header .badge{display:none}header sm
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / UI試作 v0.4</small>
+    <small>能力なしプレイテスト / ルール試作 v0.5</small>
   </div>
   <div class="badge">心理戦 × 賭け × 特殊役</div>
 </header>
@@ -120,24 +120,25 @@ header{margin-bottom:5px;align-items:center}header .badge{display:none}header sm
 <script>
 const S=['☀','☾','★','☠'];
 const N=['太陽','月','星','死神'];
-const R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','ラッキーセブン','デスパレード'];
-const RSHORT=['BB','LN','SN','EC','77','DP'];
-const M=[[0,-1,1,-1,1,1],[1,0,-1,1,-1,1],[-1,1,0,1,-1,1],[1,-1,-1,0,1,1],[-1,1,1,-1,0,1],[-1,-1,-1,-1,-1,0]];
+const R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','デスパレード','メテオ','クレセント'];
+const RSHORT=['BB','LN','SN','EC','DP','MT','CR'];
+const M=[[0,-1,1,-1,1,-1,1],[1,0,-1,1,1,1,-1],[-1,1,0,1,1,-1,1],[1,-1,-1,0,1,1,-1],[-1,-1,-1,-1,0,-1,-1],[1,-1,1,-1,1,0,1],[-1,1,-1,1,1,-1,0]];
 let g;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const copyCard=c=>({s:c.s,n:c.n,id:c.id});
 const name=c=>N[c.s]+c.n;
 const label=o=>o.r!==undefined?R[o.r]:name(o)+(o.cards.length===2?'（統合）':'');
 const shortLabel=o=>o.r!==undefined?RSHORT[o.r]:name(o)+(o.cards.length===2?'統合':'' );
+const ROLE_CARDS=[[{s:0,n:1},{s:0,n:9}],[{s:1,n:1},{s:1,n:9}],[{s:2,n:1},{s:2,n:9}],[{s:0,n:1},{s:1,n:9}],[{s:3,n:1},{s:3,n:9}],[{s:1,n:1},{s:2,n:9}],[{s:1,n:9},{s:2,n:1}]];
 function options(h){
   let a=h.map(c=>({...c,cards:[c]}));
   if(h.length===2){
-    let [x,y]=h;let r=-1;
-    if(x.n===7&&y.n===7)r=4;
-    else if(x.s===y.s&&Math.min(x.n,y.n)===1&&Math.max(x.n,y.n)===9)r=x.s===3?5:x.s;
-    else if(h.some(c=>c.s===0&&c.n===1)&&h.some(c=>c.s===1&&c.n===9))r=3;
-    if(r>=0)a.push({r,cards:h});
-    else if(x.s===y.s&&x.n===y.n&&x.s!==3)a.push({s:x.s,n:Math.min(9,x.n*2),cards:h});
+    let [x,y]=h;
+    for(let r=0;r<ROLE_CARDS.length;r++){
+      const [u,v]=ROLE_CARDS[r],eq=(c,d)=>c.s===d.s&&c.n===d.n;
+      if((eq(x,u)&&eq(y,v))||(eq(x,v)&&eq(y,u)))a.push({r,cards:h});
+    }
+    if(x.n===y.n&&x.s!==3&&y.s!==3)for(let symbol of new Set([x.s,y.s]))a.push({s:symbol,n:Math.min(9,x.n*2),cards:h});
   }
   return a;
 }
@@ -150,8 +151,9 @@ function compare(a,b){
       case 1:return b.s===0?1:-1;
       case 2:return b.s===3?-2:1;
       case 3:return b.n===1?-1:1;
-      case 4:return b.s!==3&&b.n%2===0?1:-1;
-      case 5:return 1;
+      case 4:return 1;
+      case 5:return b.s!==0&&b.s!==3&&b.n<=8?1:-1;
+      case 6:return b.s===0||b.s===3||b.n===9?1:-1;
     }
   }
   if(a.s===3&&b.s===3)return a.n===b.n?0:(a.n>b.n?2:-2);
@@ -161,20 +163,13 @@ function compare(a,b){
 }
 function buildDeck(){
   let deck=[];
-  for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)for(let k=0;k<2;k++)deck.push({s,n,id:deck.length});
+  for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)for(let k=0;k<(s!==3&&(n===1||n===9)?3:2);k++)deck.push({s,n,id:deck.length});
   return shuffle(deck);
 }
 function allGenericOptions(){
   let singles=[];
   for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)singles.push({s,n,cards:[{s,n}]});
-  let roles=[
-    {r:0,cards:[{s:0,n:1},{s:0,n:9}]},
-    {r:1,cards:[{s:1,n:1},{s:1,n:9}]},
-    {r:2,cards:[{s:2,n:1},{s:2,n:9}]},
-    {r:3,cards:[{s:0,n:1},{s:1,n:9}]},
-    {r:4,cards:[{s:0,n:7},{s:1,n:7}]},
-    {r:5,cards:[{s:3,n:1},{s:3,n:9}]}
-  ];
+  let roles=ROLE_CARDS.map((cards,r)=>({r,cards}));
   let merged=[];
   for(let s=0;s<3;s++)for(let n=1;n<=9;n++)merged.push({s,n:Math.min(9,n*2),cards:[{s,n},{s,n}]});
   return [...singles,...roles,...merged];
@@ -198,8 +193,9 @@ function roleDetail(r){
     case 1:return '月1+9。太陽に勝利、月・星・死神に敗北。';
     case 2:return '星1+9。通常カードに勝利。死神に負けると強制敗北。';
     case 3:return '太陽1+月9。数字1に敗北、それ以外の通常カードに勝利。死神9にも勝つ。';
-    case 4:return '7+7。通常カードの偶数に勝利、奇数に敗北。';
-    case 5:return '死神1+9。単独カードに必勝、特殊役には全敗。';
+    case 4:return '死神1+9。単独カードに必勝、特殊役には全敗。';
+    case 5:return '月1+星9。月・星の1〜8に勝利。太陽・死神・月と星の9に敗北。';
+    case 6:return '月9+星1。太陽・死神・月と星の9に勝利。月・星の1〜8に敗北。';
   }
   return '';
 }
@@ -357,7 +353,7 @@ function renderBattlePicker(){
     <div class="optionlist">${opts.map((x,i)=>`<button class="optionbtn ${i===idx?'selected':''}" onclick="selectOption(${i})">${shortLabel(x)}</button>`).join('')}</div>
     <div class="top">
       <div class="mini-cards">${o.cards.map(c=>cardHtml(c,true)).join('')}</div>
-      <div class="infobox"><h3>${label(o)}</h3><p>${o.r!==undefined?roleDetail(o.r):(o.cards.length===2?'同数同シンボル統合。数字を合算し、最大9として扱う。':'単独カードで勝負する。')}</p></div>
+      <div class="infobox"><h3>${label(o)}</h3><p>${o.r!==undefined?roleDetail(o.r):(o.cards.length===2?'同じ数字の2枚を統合。構成シンボルから選択し、合算値は最大9。':'単独カードで勝負する。')}</p></div>
     </div>
     <div class="loss-grid">
       <div class="loss-list"><strong>負けるカード</strong><div>${losses.singles.length?losses.singles.join(' / '):'なし'}</div></div>
@@ -377,7 +373,7 @@ function matchupCells(){
   return `<div class="matrix">${cells.map(c=>`<div class="cell"><h4>${c.title}</h4><div class="mini-cards" style="justify-content:center">${c.cards.map(x=>cardHtml(x,true)).join('')}</div><p>${c.txt}</p></div>`).join('')}</div>`;
 }
 function render(){
-  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 58</div></div><div class="message">${g.message}</div><div class="tablewrap">
+  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap">
     <div class="player-side"><div class="sidehead"><span>OPPONENT</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${Array.from({length:g.chips[1]},()=>'<i></i>').join('')}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     <div class="centerline"><div class="pot"><label>BET / 有効 ${Math.min(...g.bet)} 枚</label><div class="betgroup redside"><b>CPU ${g.bet[1]}</b><div class="potchips">${chipSquares(g.bet[1],'red')}</div></div><div class="betgroup"><b>YOU ${g.bet[0]}</b><div class="potchips">${chipSquares(g.bet[0],'blue')}</div></div></div></div>
     <div class="player-side"><div class="sidehead"><span>PLAYER</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${Array.from({length:g.chips[0]},()=>'<i></i>').join('')}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
@@ -404,8 +400,8 @@ function openRef(type){
   const titles={public:'公開済みカード',match:'相性表',roles:'特殊役一覧',log:'対戦履歴'};
   let body='';
   if(type==='public')body=`<div class="public-lists"><div class="public-pile"><strong>公開後に破棄 ${g.publicDiscard.length}枚</strong><div class="pilecards">${g.publicDiscard.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div><div class="public-pile"><strong>公開後に除外 ${g.publicOut.length}枚</strong><div class="pilecards">${g.publicOut.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div></div><p>捨て札合計 ${g.discard.length}枚 / 除外合計 ${g.out.length}枚</p><small>非公開カードの内容は表示しません。</small>`;
-  if(type==='match')body=matchupCells()+'<p>同シンボルは数字が大きい方が勝利。同値は引き分け。</p>';
-  if(type==='roles')body='<div class="rolegrid">'+[0,1,2,3,4,5].map(r=>roleCard(r,[[{s:0,n:1},{s:0,n:9}],[{s:1,n:1},{s:1,n:9}],[{s:2,n:1},{s:2,n:9}],[{s:0,n:1},{s:1,n:9}],[{s:0,n:7},{s:1,n:7}],[{s:3,n:1},{s:3,n:9}]][r])).join('')+'</div>';
+  if(type==='match')body=matchupCells()+'<p>同シンボルは数字が大きい方が勝利。同値は引き分け。</p><p>ペア統合：死神を除き、同じ数字なら異なるシンボルでも統合できる。構成シンボルのどちらかを選び、合計は最大9。</p>';
+  if(type==='roles')body='<p>同じ役同士は恩赦。特殊役同士の相性は試験設定。</p><div class="rolegrid">'+ROLE_CARDS.map((cards,r)=>roleCard(r,cards)+'<small>勝てる役：'+R.filter((_,i)=>M[r][i]>0).join('・')+'<br>負ける役：'+(R.filter((_,i)=>M[r][i]<0).join('・')||'なし')+'</small>').join('')+'</div>';
   if(type==='log')body='<div class="log">'+g.log.join('\n')+'</div>';
   const el=document.createElement('div');el.className='refsheet';el.innerHTML=`<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>${titles[type]}</strong><button onclick="this.closest('.refsheet').remove()">閉じる ×</button></div>${body}</div>`;el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el);
 }
