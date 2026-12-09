@@ -93,13 +93,26 @@ details summary{cursor:pointer;font-weight:800}
   .card,.choice-back,.op-back,.slot{width:72px;height:100px}
   .optionbtn{min-width:130px}
 }
+ 
+/* Compact table and persistent reference tabs */
+body{max-width:760px;padding:8px 10px calc(66px + env(safe-area-inset-bottom))}
+header{margin-bottom:5px;align-items:center}header .badge{display:none}header small{font-size:10px}h1{font-size:19px}
+.panel{margin-top:6px;padding:8px;box-shadow:none}.board{padding:6px}.statusbar{margin-bottom:4px;gap:3px}.statusbar .badge{font-size:10px;padding:2px 6px}.message{font-size:13px;padding:4px 7px;margin-bottom:5px}
+.tablewrap{padding:6px 8px;border-radius:13px}.player-side{gap:3px}.sidehead{font-size:12px}.soulnum{padding:1px 6px;gap:4px;font-size:10px}.soulnum .num{font-size:19px}.soulbar{min-height:5px;gap:2px}.soulbar i{width:6px;height:6px;border-radius:2px}
+.op-area,.you-area{min-height:55px;gap:5px}.op-area .op-back,.op-area .slot{width:43px;height:56px;font-size:19px;padding:3px}.op-area small{font-size:9px}.you-area .card,.you-area .choice-back,.you-area .slot{width:49px;height:66px;padding:3px;border-radius:7px}.you-area .card b{font-size:20px}.you-area .card strong{font-size:19px}.you-area .card em{font-size:9px}.you-area .choice-back{font-size:20px}.you-area .choice-back small{font-size:9px}.you-area .tag{font-size:8px;padding:0 3px;border-width:1px}
+.hand-meta{display:none}.centerline{display:block;margin:5px 0}.pot{display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;padding:5px 7px;border-radius:10px}.pot label{grid-column:1/-1;text-align:center;font-size:9px}.pot .tag{grid-column:1/-1;justify-self:center;font-size:9px;padding:1px 6px;border-width:1px}.potchips{gap:2px;min-height:12px;align-content:center}.chip{width:11px;height:11px;border-radius:3px;border-width:1px}.betgroup{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:center}.betgroup b{font-size:12px;color:#fff;white-space:nowrap}.betgroup.redside{border-right:1px solid #fff4;padding-right:4px}
+.controls-grid{gap:5px}.phasehint{font-size:11px;margin:0 0 5px}.actions{gap:6px}.actions button{flex:1;min-height:40px;padding:7px 10px}.raisebox{gap:4px;margin-top:5px}.raisebox button{padding:7px;min-height:38px}.raisebox input{width:52px;padding:6px}.optionlist{gap:4px}.optionbtn{min-width:85px;padding:7px;font-size:12px}.preview{gap:5px}.preview .top{gap:5px}.preview .top .infobox{flex:1;padding:5px}.infobox h3{font-size:13px;margin:0}.infobox p{font-size:10px;margin:0}.loss-grid{grid-template-columns:1fr 1fr;gap:5px}.loss-list{max-height:65px;font-size:10px;padding:5px}.preview .mini-cards{margin:0}.preview .mini-card{width:32px;height:43px}.preview .mini-card em{display:none}
+.refnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--line);padding:5px 8px calc(5px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px}.refnav button{flex:1;max-width:180px;padding:8px 2px;font-size:11px;min-height:40px;box-shadow:none}.refsheet{position:fixed;z-index:30;inset:0;background:#211d2baa;display:flex;align-items:flex-end;justify-content:center;padding:8px}.refbody{background:white;border:2px solid var(--line);border-radius:16px;width:min(100%,740px);max-height:85dvh;overflow:auto;padding:12px}.refhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:white;z-index:1;padding:5px 0}.refhead button{padding:5px 12px}.matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-card em{font-size:8px;font-style:normal}
+.reveal-layer{position:fixed;inset:0;z-index:50;background:#211d2bea;display:flex;justify-content:center;align-items:center;padding:15px;color:white}.reveal-stage{width:min(100%,510px);text-align:center}.reveal-title{font-size:24px;font-weight:900;letter-spacing:.12em;margin-bottom:18px}.reveal-row{display:flex;justify-content:center;align-items:center;gap:10px}.reveal-side{flex:1;min-width:0;display:grid;justify-items:center;gap:8px}.reveal-side label{font-weight:900;letter-spacing:.1em}.reveal-cards{display:flex;gap:5px;justify-content:center}.flipcard{width:clamp(48px,15vw,82px);height:clamp(74px,21vw,118px);perspective:700px}.flipinner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:flip .65s .45s both cubic-bezier(.4,0,.2,1)}.flipface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;display:grid;place-items:center}.flipback{background:repeating-linear-gradient(45deg,#322a46,#322a46 8px,#514366 8px,#514366 16px);border:2px solid #fff;font-size:30px}.flipfront{transform:rotateY(180deg);background:white}.flipfront .card{width:100%;height:100%;border-radius:9px;padding:4px}.flipfront .card b{font-size:24px}.flipfront .card strong{font-size:23px}.flipfront .card em{font-size:10px}@keyframes flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}.reveal-result{min-height:85px;margin-top:20px;font-weight:900;font-size:20px;opacity:0;transform:translateY(8px);transition:.25s}.reveal-result.visible{opacity:1;transform:none}.reveal-result small{display:block;color:#fff;font-size:12px;font-weight:600;margin-top:6px}.reveal-next{visibility:hidden;min-width:150px;margin-top:6px}.reveal-next.visible{visibility:visible}.reveal-side.you label{color:#9fc2ff}.reveal-side.cpu label{color:#ff9aa5}.reveal-vs{font-size:13px;font-weight:900}
+@media(prefers-reduced-motion:reduce){.flipinner{animation-duration:.01s;animation-delay:.01s}.reveal-result{transition:none}}
+@media(max-height:650px){.reveal-title{margin-bottom:10px}.reveal-result{margin-top:10px;min-height:60px}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / UI試作 v0.3</small>
+    <small>能力なしプレイテスト / UI試作 v0.4</small>
   </div>
   <div class="badge">心理戦 × 賭け × 特殊役</div>
 </header>
@@ -230,14 +243,11 @@ function choose(i){
   g.phase='call';g.message='ATTACK か KEEP を同時コール';render();
 }
 function settle(w,n){if(w<0)return;g.chips[w]+=n;g.chips[1-w]-=n}
-function call(a){
+function call(a){if(revealing||g.phase!=='call')return;
   let b=g.cpuCall;log('YOU '+a+' / CPU '+b);if(a==='K')g.stats.keep++;
   if(a==='K'&&b==='K'){finish('双方KEEP：チップは移動せず次ターンへ');return}
   if(a!==b){
-    let w=a==='A'?0:1;settle(w,g.bet[w]);
-    let cards=g.h[w].map(name).join('・');
-    clearHand(w,{used:[...g.h[w]],usedToOut:true,revealUsed:true,revealUnused:true});
-    finish((w?'CPU':'YOU')+' 一方的ATTACK：'+cards+' を公開し除外');
+    let w=a==='A'?0:1;const shown=[...g.h[w]];revealCards([{p:w,cards:shown}],'ATTACK',()=>{settle(w,g.bet[w]);let cards=shown.map(name).join('・');clearHand(w,{used:shown,usedToOut:true,revealUsed:true,revealUnused:true});finish((w?'CPU':'YOU')+' 一方的ATTACK：'+cards+' を公開し除外')});
     return;
   }
   g.phase='bet';g.stats.battle++;g.actor=g.chips[0]<=g.chips[1]?0:1;g.checks=0;g.message='BET TIME';
@@ -277,8 +287,9 @@ function action(a,n=0,p=0){
 }
 function showdown(){g.phase='show';g.selectedOption=0;g.message='使用カード / 特殊役を選択';render()}
 function selectOption(i){g.selectedOption=i;render()}
-function fight(i){
-  let a=options(g.h[0])[i],b=best(g.h[1]),v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';
+function fight(i){if(revealing||g.phase!=='show')return;let a=options(g.h[0])[i],b=best(g.h[1]);if(!a||!b)return;revealCards([{p:0,cards:a.cards},{p:1,cards:b.cards}],'BATTLE',()=>resolveFight(a,b))}
+function resolveFight(a,b){
+  let v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';
   if(Math.abs(v)===2){
     let w=v>0?0:1;g.chips[w]+=g.chips[1-w];g.chips[1-w]=0;
     clearHand(w,{used:(w?b:a).cards,usedToOut:true,revealUsed:true,revealUnused:false});
@@ -316,7 +327,7 @@ function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabl
 function phaseLabel(){return({choice:'CHOICE',call:'DECISION',bet:'BET TIME',show:'BATTLE',result:'RESULT',end:'END'})[g.phase]||''}
 function renderOpponentArea(){
   let h='';
-  if(g.phase==='choice')h+=g.deal[1].map((_,i)=>backCardHtml('CPU'+(i+1))).join('');
+  if(g.phase==='choice')h+=g.h[1].map(()=>backCardHtml('KEEP')).join('')+g.deal[1].map((_,i)=>backCardHtml('CPU'+(i+1))).join('');
   else if(g.h[1].length){
     h+=g.h[1].map((_,i)=>backCardHtml(i===0&&g.h[1].length===2?'KEEP':'HAND')).join('');
   }else h+=slotHtml('CPU手札なし');
@@ -326,7 +337,8 @@ function renderPlayerArea(){
   let h='';
   if(g.h[0].length){
     h+=g.h[0].map((c,i)=>`<div class="center">${cardHtml(c)}<div class="tag">${g.h[0].length===2?(i===0?'KEEP':'CHOICE'):'HAND'}</div></div>`).join('');
-  }else h+=slotHtml('YOUR HAND');
+  }else if(g.phase!=='choice')h+=slotHtml('YOUR HAND');
+  if(g.phase==='choice')h+=g.deal[0].map((_,i)=>`<button class="choice-back" onclick="choose(${i})">◇<small>${i+1}</small></button>`).join('');
   return h;
 }
 function renderChoiceRow(){
@@ -367,12 +379,12 @@ function matchupCells(){
 function render(){
   let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 58</div></div><div class="message">${g.message}</div><div class="tablewrap">
     <div class="player-side"><div class="sidehead"><span>OPPONENT</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${Array.from({length:g.chips[1]},()=>'<i></i>').join('')}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
-    <div class="centerline"><div class="betcol"><span>YOU BET</span><div class="betnum">${g.bet[0]}</div>${chipSquares(g.bet[0],'blue')}</div><div class="pot"><label>CENTER POT</label><div class="potchips">${chipSquares(g.bet[0],'blue')}${chipSquares(g.bet[1],'red')}</div><div class="tag">有効獲得枚数 ${Math.min(...g.bet)}</div></div><div class="betcol"><span>CPU BET</span><div class="betnum">${g.bet[1]}</div>${chipSquares(g.bet[1],'red')}</div></div>
+    <div class="centerline"><div class="pot"><label>BET / 有効 ${Math.min(...g.bet)} 枚</label><div class="betgroup redside"><b>CPU ${g.bet[1]}</b><div class="potchips">${chipSquares(g.bet[1],'red')}</div></div><div class="betgroup"><b>YOU ${g.bet[0]}</b><div class="potchips">${chipSquares(g.bet[0],'blue')}</div></div></div></div>
     <div class="player-side"><div class="sidehead"><span>PLAYER</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${Array.from({length:g.chips[0]},()=>'<i></i>').join('')}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
   </div></section>`;
 
   h+=`<section class="panel controls-grid">`;
-  if(g.phase==='choice') h+=`<div><div class="phasehint">手前の3枚から1枚を選ぶ。残り2枚は非公開のまま捨て札へ。</div>${renderChoiceRow()}</div>`;
+  if(g.phase==='choice') h+=`<div><div class="phasehint">手前の3枚から1枚を選ぶ。残り2枚は非公開のまま捨て札へ。</div></div>`;
   if(g.phase==='call') h+=`<div><div class="phasehint">ATTACKで勝負、KEEPで手札を温存。KEEPした次ターンはATTACK必須。</div><div class="actions">${btn('ATTACK',"call('A')",false,'attack')}${btn('KEEP',"call('K')",g.forced[0],'keep')}</div></div>`;
   if(g.phase==='bet'){
     const diff=g.bet[1]-g.bet[0], cap=Math.min(...g.chips), min=Math.max(...g.bet)+1;
@@ -385,12 +397,27 @@ function render(){
   if(g.phase==='end') h+=`<div class="center"><h2>${g.chips.every(c=>c===0)?'DRAW':g.chips[0]?'YOU WIN':'YOU LOSE'}</h2><p>KEEP ${g.stats.keep} / BATTLE ${g.stats.battle} / FOLD ${g.stats.fold}</p><div class="actions" style="justify-content:center">${btn('再戦','start()',false,'primary')}</div></div>`;
   h+=`<div class="actions">${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div></section>`;
 
-  h+=`<section class="panel"><details open><summary>公開済みカード</summary><div class="public-lists"><div class="public-pile"><strong>公開後に破棄されたカード ${g.publicDiscard.length}枚</strong><div class="pilecards">${g.publicDiscard.length?g.publicDiscard.map(c=>cardHtml(c,true)).join(''):'<span class="tag">まだなし</span>'}</div></div><div class="public-pile"><strong>公開後に除外されたカード ${g.publicOut.length}枚</strong><div class="pilecards">${g.publicOut.length?g.publicOut.map(c=>cardHtml(c,true)).join(''):'<span class="tag">まだなし</span>'}</div></div></div><small>※ 非公開の捨て札・除外はここには表示されません。</small></details></section>`;
-
-  h+=`<section class="panel"><details><summary>相性表（カード）</summary>${matchupCells()}</details><details><summary>特殊役一覧</summary><div class="rolegrid">${roleCard(0,[{s:0,n:1},{s:0,n:9}])}${roleCard(1,[{s:1,n:1},{s:1,n:9}])}${roleCard(2,[{s:2,n:1},{s:2,n:9}])}${roleCard(3,[{s:0,n:1},{s:1,n:9}])}${roleCard(4,[{s:0,n:7},{s:1,n:7}])}${roleCard(5,[{s:3,n:1},{s:3,n:9}])}</div></details></section>`;
-
-  h+=`<section class="panel"><details><summary>対戦履歴 ${g.log.length}件</summary><div class="log">${g.log.join('\n')}</div></details><small>捨て札合計 ${g.discard.length}枚 / 非公開除外込み総除外 ${g.out.length}枚</small></section>`;
+  h+=`<nav class="refnav"><button onclick="openRef('public')">公開済み</button><button onclick="openRef('match')">相性表</button><button onclick="openRef('roles')">特殊役</button><button onclick="openRef('log')">履歴</button></nav>`;
   document.getElementById('app').innerHTML=h;
+}
+function openRef(type){
+  const titles={public:'公開済みカード',match:'相性表',roles:'特殊役一覧',log:'対戦履歴'};
+  let body='';
+  if(type==='public')body=`<div class="public-lists"><div class="public-pile"><strong>公開後に破棄 ${g.publicDiscard.length}枚</strong><div class="pilecards">${g.publicDiscard.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div><div class="public-pile"><strong>公開後に除外 ${g.publicOut.length}枚</strong><div class="pilecards">${g.publicOut.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div></div><p>捨て札合計 ${g.discard.length}枚 / 除外合計 ${g.out.length}枚</p><small>非公開カードの内容は表示しません。</small>`;
+  if(type==='match')body=matchupCells()+'<p>同シンボルは数字が大きい方が勝利。同値は引き分け。</p>';
+  if(type==='roles')body='<div class="rolegrid">'+[0,1,2,3,4,5].map(r=>roleCard(r,[[{s:0,n:1},{s:0,n:9}],[{s:1,n:1},{s:1,n:9}],[{s:2,n:1},{s:2,n:9}],[{s:0,n:1},{s:1,n:9}],[{s:0,n:7},{s:1,n:7}],[{s:3,n:1},{s:3,n:9}]][r])).join('')+'</div>';
+  if(type==='log')body='<div class="log">'+g.log.join('\n')+'</div>';
+  const el=document.createElement('div');el.className='refsheet';el.innerHTML=`<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>${titles[type]}</strong><button onclick="this.closest('.refsheet').remove()">閉じる ×</button></div>${body}</div>`;el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el);
+}
+let revealing=false;
+function revealCards(groups,title,resolve){
+  if(revealing)return;revealing=true;
+  const state=g;
+  const el=document.createElement('div');el.className='reveal-layer';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard"><div class="flipinner"><div class="flipface flipback">◇</div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div></div>`;
+  el.innerHTML=`<div class="reveal-stage"><div class="reveal-title">${title}</div><div class="reveal-row">${groups.map(side).join('<div class="reveal-vs">VS</div>')}</div><div class="reveal-result" aria-live="polite"></div><button class="reveal-next primary">閉じる / 結果へ</button></div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  setTimeout(()=>{if(g!==state){el.remove();revealing=false;document.body.style.overflow='';return}resolve();const result=el.querySelector('.reveal-result');result.textContent=g.message;result.classList.add('visible');const btn=el.querySelector('.reveal-next');btn.classList.add('visible');btn.onclick=()=>{el.remove();revealing=false;document.body.style.overflow=''}},1250);
 }
 start();
 </script>
