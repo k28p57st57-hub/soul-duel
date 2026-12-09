@@ -291,13 +291,27 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .tablewrap .centerline{width:38%}
 .tablewrap .pot{padding:4px}
 @media(prefers-reduced-motion:reduce){.deal-motion .table-slot>*:after,.tablewrap .picking .choice-back:after{animation:none!important}}
+/* v0.19 no opaque card overlay: keep the actual table pixels visible throughout */
+.tablewrap .table-slot{background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
+.tablewrap .table-slot .printed-slot{display:block;position:relative;width:100%;height:100%;min-height:0;min-width:0;padding:0;margin:0;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;filter:none!important;clip-path:none!important;opacity:1;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;transform:none;animation:none!important}
+.tablewrap .table-slot .printed-slot:before,.tablewrap .table-slot .printed-slot:after{content:none!important;background:none!important}
+.tablewrap .table-slot .printed-choice{cursor:pointer;touch-action:manipulation}
+.tablewrap .table-slot .printed-choice:focus-visible{outline:2px solid #e4c7a1;outline-offset:2px}
+.deal-motion .table-slot{animation:slot-arrival .42s ease-out both!important}
+.deal-motion .table-slot:nth-child(2){animation-delay:.09s!important}.deal-motion .table-slot:nth-child(3){animation-delay:.18s!important}
+@keyframes slot-arrival{0%,100%{filter:none}65%{filter:none}}
+/* a thin luminous outline, not a filled rectangle, marks the landing */
+.deal-motion .printed-slot:before{content:""!important;position:absolute;inset:0;pointer-events:none;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);border:2px solid #f4d4a0;opacity:0;animation:slot-glint .5s ease-out both}
+@keyframes slot-glint{0%{opacity:0;transform:translateY(-25%) scale(1.1)}65%{opacity:.85;transform:none}100%{opacity:0;transform:none}}
+.tablewrap .picking .printed-choice.chosen:before{content:""!important;position:absolute;inset:0;border:2px solid #a9eaff;pointer-events:none;animation:slot-glint .38s both}
+@media(prefers-reduced-motion:reduce){.deal-motion .printed-slot:before,.tablewrap .picking .printed-choice.chosen:before{animation:none!important;opacity:0}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.18</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.19</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -415,7 +429,7 @@ function next(){
   g.selectedOption=null;g.phase='choice';g.message='裏向き3枚から運命のカードを1枚選択';render();
 }
 let picking=false;
-function choose(i){if(picking||revealing||g.phase!=='choice'||!g.deal[0][i])return;const state=g;picking=true;const row=document.querySelector(".you-area");if(row){row.classList.add("picking");row.querySelectorAll(".choice-back").forEach((b,j)=>{b.disabled=true;b.classList.add(j===i?"chosen":"unchosen")})}setTimeout(()=>{picking=false;if(g===state&&g.phase==='choice')commitChoice(i)},matchMedia("(prefers-reduced-motion: reduce)").matches?0:380)}
+function choose(i){if(picking||revealing||g.phase!=='choice'||!g.deal[0][i])return;const state=g;picking=true;const row=document.querySelector(".you-area");if(row){row.classList.add("picking");row.querySelectorAll(".printed-choice").forEach((b,j)=>{b.disabled=true;b.classList.add(j===i?"chosen":"unchosen")})}setTimeout(()=>{picking=false;if(g===state&&g.phase==='choice')commitChoice(i)},matchMedia("(prefers-reduced-motion: reduce)").matches?0:380)}
 function commitChoice(i){
   for(let p=0;p<2;p++){
     let j=p?Math.floor(Math.random()*3):i;
@@ -521,10 +535,10 @@ function reserveChips(p){const active=['choice','call','bet','show'].includes(g.
 function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${js}">${t}</button>`}
 function phaseLabel(){return({choice:'CHOICE',call:'DECISION',bet:'BET TIME',show:'BATTLE',result:'RESULT',end:'END'})[g.phase]||''}
 function renderOpponentArea(){
- return g.phase==='choice'?g.deal[1].map((_,i)=>'<div class="table-slot slot-'+i+'">'+backCardHtml('')+'</div>').join(''):'';
+ return g.phase==='choice'?g.deal[1].map((_,i)=>'<div class="table-slot slot-'+i+'"><span class="printed-slot" aria-label="裏向きカード"></span></div>').join(''):'';
 }
 function renderPlayerArea(){
- return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="choice-back" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')"></button></div>').join(''):'';
+ return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="printed-slot printed-choice" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')"></button></div>').join(''):'';
 }
 function renderForegroundHand(){
  const selected=g.phase==='show'?options(g.h[0])[g.selectedOption??0]:null;
