@@ -192,13 +192,21 @@ body{background:#17121d;color:#eadbca}header small{color:#c5adbc}.board{backgrou
 .active-hand-card .tag{background:#a80e32;color:white;border-color:#ff758a}
 @keyframes active-card-glow{from{filter:drop-shadow(0 0 2px #ff3651)}to{filter:drop-shadow(0 0 6px #ff3651)}}
 @media(prefers-reduced-motion:reduce){.active-hand-card .art-card,.active-reveal-card .flipfront .art-card{animation:none}}
+/* v0.14 close camera: preserve slot plane, crop legs beyond viewport */
+.tablewrap{--zoom:1.75;--table-top:15%;--table-height:110.25%;aspect-ratio:1.12}
+.table-art,.tablewrap .op-area,.tablewrap .you-area{width:175%;top:var(--table-top);height:var(--table-height)}
+.tablewrap .centerline{top:48.42%;width:34%}
+.opponent-figure{width:40%;height:45%;top:-2%}
+.opponent-hand{top:11%}
+.foreground-hand{bottom:2%;z-index:5}
+.foreground-hand .center{width:clamp(55px,19cqw,125px)}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 円卓版 v0.13</small>
+    <small>能力なしプレイテスト / 円卓版 v0.14</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
