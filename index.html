@@ -122,13 +122,21 @@ header{margin-bottom:5px;align-items:center}header .badge{display:none}header sm
 .art-card .rank-text{font-size:19cqw}.art-card .range-text{font-size:12cqw}.art-card.art-missing .art-range{display:none}
 .art-card.loss-card{width:78px}.loss-card .art-range.range-text{font-size:13cqw}.loss-card .art-range.rank-text{font-size:19cqw}
 @media(max-width:360px){.art-card.loss-card{width:66px}}
+/* v0.9 number coordinates in actual image space, not CSS content boxes */
+.art-card{container-type:normal;display:block;aspect-ratio:3/4;position:relative}
+.art-card .art-number{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible;display:block}
+.art-number text{font-family:Georgia,'Times New Roman',serif;font-weight:900;fill:#170e19;stroke:none;letter-spacing:0}
+.art-number.all-text text{fill:#a71039;font-family:Arial,sans-serif;font-weight:900;letter-spacing:-4px}
+.art-number.up-text text{fill:#184f97;font-family:Arial,sans-serif;font-weight:900}
+.art-number .arrow-glyph{fill:#184f97}
+.art-card.art-missing .art-number{display:none}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 軽量カード版 v0.8</small>
+    <small>能力なしプレイテスト / 軽量カード版 v0.9</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -334,8 +342,10 @@ function finish(msg){g.lastFlow={before:[...g.turnChips],after:[...g.chips],bet:
 const ART_NAMES=['sun','moon','star','reaper'];
 function cardArt(s,n,cls){
   const src='soul_final_'+ART_NAMES[s]+'.png';
-  const compact=String(n).length>1;
-  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'art-missing\')"><span class="art-range '+(compact?'range-text':'rank-text')+'">'+n+'</span></span>';
+  const str=String(n),compact=str.length>1;
+  const type=str==='ALL'?' all-text':str.endsWith('↑')?' up-text':'';
+  const label=str.endsWith('↑')?str.slice(0,-1)+'<i>↑</i>':str;
+  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'art-missing\')"><svg class="art-number'+type+'" viewBox="0 0 1086 1448" aria-hidden="true"><text x="875" y="210" text-anchor="middle" dominant-baseline="central" font-size="'+(compact?str==='ALL'?108:126:174)+'">'+(str.endsWith('↑')?str.slice(0,-1)+'<tspan class="arrow-glyph">↑</tspan>':str)+'</text></svg></span>';
 }
 function cardHtml(c,mini=false){return cardArt(c.s,c.n,mini?'mini-card':'card')}
 function backCardHtml(txt='?'){return `<span class="op-back">◇<small>${txt}</small></span>`}
