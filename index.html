@@ -181,13 +181,24 @@ body{background:#17121d;color:#eadbca}header small{color:#c5adbc}.board{backgrou
 @keyframes choose-to-hand{to{transform:translateY(230%) scale(1.3);opacity:0}}
 .land-motion .foreground-hand .center:last-child{animation:land-card .35s both}
 @media(prefers-reduced-motion:reduce){.deal-motion .table-slot>*,.tablewrap .picking .chosen,.tablewrap .picking .unchosen,.land-motion .foreground-hand .center{animation:none!important}}
+/* v0.13 camera crop: identical transform for art and slot plane */
+.tablewrap{--zoom:1.32;--table-top:20%;--table-height:83.16%;aspect-ratio:1.12}
+.table-art,.tablewrap .op-area,.tablewrap .you-area{left:50%;width:132%;right:auto;transform:translateX(-50%);top:var(--table-top);height:var(--table-height)}
+.tablewrap .centerline{top:45.21%;width:28%}
+.opponent-figure{width:31%;height:42%;top:-1%}
+.foreground-hand{bottom:4%;z-index:5}
+.foreground-hand .center{width:clamp(55px,20cqw,125px)}
+.active-hand-card .art-card,.active-reveal-card .flipfront .art-card{outline:3px solid #ff3651!important;outline-offset:2px;box-shadow:0 0 8px #ff3651,0 0 15px #ff365199!important;animation:active-card-glow 1s ease-in-out infinite alternate}
+.active-hand-card .tag{background:#a80e32;color:white;border-color:#ff758a}
+@keyframes active-card-glow{from{filter:drop-shadow(0 0 2px #ff3651)}to{filter:drop-shadow(0 0 6px #ff3651)}}
+@media(prefers-reduced-motion:reduce){.active-hand-card .art-card,.active-reveal-card .flipfront .art-card{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 円卓版 v0.12</small>
+    <small>能力なしプレイテスト / 円卓版 v0.13</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -360,7 +371,7 @@ function action(a,n=0,p=0){
 }
 function showdown(){g.phase='show';g.selectedOption=0;g.message='使用カード / 特殊役を選択';render()}
 function selectOption(i){g.selectedOption=i;render()}
-function fight(i){if(revealing||g.phase!=='show')return;let a=options(g.h[0])[i],b=best(g.h[1]);if(!a||!b)return;revealCards([{p:0,cards:a.cards,used:label(a)},{p:1,cards:b.cards,used:label(b)}],'BATTLE',()=>resolveFight(a,b))}
+function fight(i){if(revealing||g.phase!=='show')return;let a=options(g.h[0])[i],b=best(g.h[1]);if(!a||!b)return;revealCards([{p:0,cards:a.cards,used:label(a),singleFromTwo:g.h[0].length===2&&a.cards.length===1},{p:1,cards:b.cards,used:label(b),singleFromTwo:g.h[1].length===2&&b.cards.length===1}],'BATTLE',()=>resolveFight(a,b))}
 function resolveFight(a,b){
   let v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';
   if(Math.abs(v)===2){
@@ -411,7 +422,8 @@ function renderPlayerArea(){
  return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="choice-back" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')">◇<small>'+(i+1)+'</small></button></div>').join(''):'';
 }
 function renderForegroundHand(){
- return g.h[0].map((c,i)=>'<div class="center">'+cardHtml(c)+'<div class="tag">'+(g.phase==='choice'||g.h[0].length===2&&i===0?'KEEP':'HAND')+'</div></div>').join('');
+ const selected=g.phase==='show'?options(g.h[0])[g.selectedOption??0]:null;
+ return g.h[0].map((c,i)=>{const active=g.h[0].length===2&&selected?.cards.length===1&&selected.cards[0]===c;return '<div class="center'+(active?' active-hand-card':'')+'">'+cardHtml(c)+'<div class="tag">'+(active?'使用カード':g.phase==='choice'||g.h[0].length===2&&i===0?'KEEP':'HAND')+'</div></div>'}).join('');
 }
 function renderOpponentHand(){
  return g.h[1].map(()=>backCardHtml('')).join('');
@@ -510,7 +522,7 @@ function revealCards(groups,title,resolve){
   if(revealing)return;revealing=true;
   const state=g;
   const el=document.createElement('div');el.className='reveal-layer table-reveal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard"><div class="flipinner"><div class="flipface flipback">◇</div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div><div class="used-label"></div></div>`;
+  const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard ${x.singleFromTwo?'active-reveal-card':''}"><div class="flipinner"><div class="flipface flipback">◇</div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div><div class="used-label"></div></div>`;
   el.innerHTML=`<div class="reveal-stage"><div class="reveal-title">${title}</div><div class="reveal-row">${groups.map(side).join('<div class="reveal-vs">VS</div>')}</div><div class="reveal-result" aria-live="polite"></div><button class="reveal-next primary">閉じる / 結果へ</button></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
   setTimeout(()=>{if(g!==state){el.remove();revealing=false;document.body.style.overflow='';return}resolve();const result=el.querySelector('.reveal-result');result.innerHTML='<div class="result-message"></div>'+soulFlow(g.lastFlow);result.querySelector('.result-message').textContent=g.message;el.querySelectorAll('.used-label').forEach((n,i)=>n.textContent=groups[i].used||'');result.classList.add('visible');const btn=el.querySelector('.reveal-next');btn.classList.add('visible');btn.onclick=()=>{el.remove();revealing=false;document.body.style.overflow=''}},1550);
