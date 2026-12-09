@@ -117,13 +117,18 @@ header{margin-bottom:5px;align-items:center}header .badge{display:none}header sm
 .art-card.card{width:78px}.you-area .art-card.card{width:75px}.you-area .choice-back,.you-area .slot{width:75px;height:100px}.op-area .op-back,.op-area .slot{width:52px;height:69px}
 .art-card.mini-card{width:49px}.preview .art-card.mini-card{width:50px}.optionbtn .art-card.mini-card{width:48px}.loss-role .art-card.mini-card{width:36px}.art-card.loss-card{width:65px}.loss-role{min-width:85px}.loss-role small{font-size:10px}.flipcard{width:clamp(53px,17vw,104px);height:auto;aspect-ratio:3/4}.flipfront{background:#100b12}.flipfront .art-card.card{width:100%;height:100%!important}.reveal-cards{gap:4px}.rolegrid .art-card.mini-card,.matrix .art-card.mini-card,.public-pile .art-card.mini-card{width:64px}.public-pile .pilecards{max-height:260px}.optionlist{padding:4px 3px 6px}.art-card img{user-select:none}
 @media(max-width:360px){.you-area .art-card.card,.you-area .choice-back,.you-area .slot{width:64px}.you-area .choice-back,.you-area .slot{height:85px}.art-card.loss-card{width:59px}}
+/* v0.8 shared art: one image per symbol, text over fixed medallion */
+.art-card .art-range{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.04em;line-height:1;left:80.57%;top:14.50%;color:#170e19;text-shadow:none;max-width:22%;text-align:center}
+.art-card .rank-text{font-size:19cqw}.art-card .range-text{font-size:12cqw}.art-card.art-missing .art-range{display:none}
+.art-card.loss-card{width:78px}.loss-card .art-range.range-text{font-size:13cqw}.loss-card .art-range.rank-text{font-size:19cqw}
+@media(max-width:360px){.art-card.loss-card{width:66px}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / カードアート版 v0.7</small>
+    <small>能力なしプレイテスト / 軽量カード版 v0.8</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -328,9 +333,9 @@ function resolveFight(a,b){
 function finish(msg){g.lastFlow={before:[...g.turnChips],after:[...g.chips],bet:[...g.bet]};log(msg);g.message=msg;g.phase=g.chips.some(c=>c===0)?'end':'result';g.selectedOption=null;render()}
 const ART_NAMES=['sun','moon','star','reaper'];
 function cardArt(s,n,cls){
-  const numeric=Number.isInteger(n)&&n>=1&&n<=9&&(s!==3||n===1||n===9);
-  const src=numeric?ART_NAMES[s]+'_'+n+'.png':'soul_final_'+ART_NAMES[s]+'.png';
-  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\'">'+(numeric?'':'<span class="art-range">'+n+'</span>')+'</span>';
+  const src='soul_final_'+ART_NAMES[s]+'.png';
+  const compact=String(n).length>1;
+  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'art-missing\')"><span class="art-range '+(compact?'range-text':'rank-text')+'">'+n+'</span></span>';
 }
 function cardHtml(c,mini=false){return cardArt(c.s,c.n,mini?'mini-card':'card')}
 function backCardHtml(txt='?'){return `<span class="op-back">◇<small>${txt}</small></span>`}
@@ -366,8 +371,9 @@ function selectedOptionData(){
 function numberRange(ns,s){
   if(!ns.length)return [];
   if(s!==3&&ns.length===9)return ['ALL'];
+  if(s===3&&ns.includes(1)&&ns.includes(9))return ['ALL'];
   let spans=[],a=ns[0],b=a;for(let n of ns.slice(1)){if(n===b+1)b=n;else{spans.push([a,b]);a=b=n}}spans.push([a,b]);
-  return spans.map(([a,b])=>a===b?String(a):b===9&&s!==3?a+'↑':a+'〜'+b);
+  return spans.map(([a,b])=>b===9&&s!==3&&a>1?a+'↑':a===b?String(a):a+'〜'+b);
 }
 function lossCard(s,n){return cardArt(s,/^[1-9]$/.test(n)?Number(n):n,'loss-card')}
 function visualLosses(o,merged=false){
