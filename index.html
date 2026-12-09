@@ -320,19 +320,19 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 /* v0.21 luminous occupied slots: no card image or opaque surface */
 .tablewrap .table-slot{--light:#ff426b;--light-rgb:255,66,107;overflow:visible}
 .tablewrap .you-area .table-slot{--light:#59dfff;--light-rgb:89,223,255}
-.tablewrap .table-slot .printed-slot:after{content:""!important;position:absolute;inset:0;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M12 2H88L98 98H2Z' fill='none' stroke='white' stroke-width='2.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;filter:drop-shadow(0 0 2px var(--light)) drop-shadow(0 0 5px var(--light)) drop-shadow(0 0 9px var(--light));opacity:.8;animation:occupied-pulse 2s ease-in-out infinite alternate;pointer-events:none}
+.tablewrap .table-slot .printed-slot:after{content:""!important;position:absolute;inset:-12%;background:radial-gradient(ellipse at 50% 58%,rgba(var(--light-rgb),.19) 0%,rgba(var(--light-rgb),.13) 35%,rgba(var(--light-rgb),.07) 52%,transparent 76%)!important;border:0!important;box-shadow:none!important;clip-path:none;filter:blur(5px);opacity:.8;animation:occupied-pulse 2s ease-in-out infinite alternate;pointer-events:none}
 .tablewrap .table-slot .printed-slot:before{content:""!important;position:absolute;left:8%;right:8%;top:auto;bottom:6%;width:auto;height:155%;border:0!important;background:linear-gradient(to top,rgba(var(--light-rgb),.65),rgba(var(--light-rgb),.20) 40%,transparent 100%)!important;clip-path:polygon(8% 100%,18% 0,82% 0,92% 100%);box-shadow:none!important;filter:blur(2px);transform-origin:50% 100%;opacity:.16;animation:beam-idle 2.2s ease-in-out infinite alternate;pointer-events:none}
 .deal-motion .table-slot .printed-slot:after{animation:light-arrive .65s ease-out both,occupied-pulse 2s .65s ease-in-out infinite alternate}
 .deal-motion .table-slot .printed-slot:before{animation:beam-rise .7s ease-out both,beam-idle 2.2s .7s ease-in-out infinite alternate}
 .deal-motion .table-slot:nth-child(2) .printed-slot:after{animation-delay:.12s,.77s}.deal-motion .table-slot:nth-child(3) .printed-slot:after{animation-delay:.24s,.89s}
 .deal-motion .table-slot:nth-child(2) .printed-slot:before{animation-delay:.12s,.82s}.deal-motion .table-slot:nth-child(3) .printed-slot:before{animation-delay:.24s,.94s}
-@keyframes light-arrive{0%{opacity:0}30%{opacity:1;filter:drop-shadow(0 0 4px var(--light)) drop-shadow(0 0 12px var(--light))}100%{opacity:.8}}
+@keyframes light-arrive{0%{opacity:0}30%{opacity:1;filter:blur(5px) brightness(2.1)}100%{opacity:.8;filter:blur(5px)}}
 @keyframes occupied-pulse{from{opacity:.64}to{opacity:1}}
 @keyframes beam-rise{0%{opacity:0;transform:scaleY(.1)}30%{opacity:1;transform:scaleY(1.1)}100%{opacity:.16;transform:scaleY(1)}}
 @keyframes beam-idle{from{opacity:.10;transform:scaleY(.78)}to{opacity:.25;transform:scaleY(1.04)}}
 .tablewrap .picking .printed-choice.chosen:after,.tablewrap .picking .printed-choice.chosen:before{animation:light-selected .38s ease-out both!important}
 .tablewrap .picking .printed-choice.unchosen:after,.tablewrap .picking .printed-choice.unchosen:before{animation:light-dismiss .38s ease-out both!important}
-@keyframes light-selected{0%{opacity:.8}35%{opacity:1;filter:drop-shadow(0 0 9px var(--light))}100%{opacity:0;transform:translateY(-12%)}}
+@keyframes light-selected{0%{opacity:.8}35%{opacity:1;filter:blur(3px) brightness(1.9)}100%{opacity:0;transform:translateY(-12%)}}
 @keyframes light-dismiss{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.tablewrap .table-slot .printed-slot:after{animation:none!important;opacity:.9}.tablewrap .table-slot .printed-slot:before{animation:none!important;opacity:.16}}
 </style>
@@ -341,7 +341,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.21</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.22</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
