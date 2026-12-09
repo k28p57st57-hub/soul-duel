@@ -149,13 +149,45 @@ body{background:#17121d;color:#eadbca}header small{color:#c5adbc}.board{backgrou
 .table-reveal .reveal-cards .flipcard{animation:table-throw .45s cubic-bezier(.18,.8,.25,1) both}.table-reveal .cpu .flipcard{--throw-y:-90px;--throw-r:13deg}.table-reveal .you .flipcard{--throw-y:90px;--throw-r:-13deg}.table-reveal .flipinner{animation-delay:.65s}.table-reveal .reveal-cards .flipcard:nth-child(2){animation-delay:.12s}@keyframes table-throw{from{transform:translateY(var(--throw-y)) rotate(var(--throw-r)) scale(.65);opacity:0}to{transform:none;opacity:1}}
 .art-card .range-text:not(.all-text):not(.up-text),.loss-card .art-range.range-text:not(.all-text):not(.up-text){font-family:Arial,sans-serif;font-size:9cqw;letter-spacing:-.07em;color:#642d83;font-weight:900}
 @media(prefers-reduced-motion:reduce){.deal-motion .op-area>*,.deal-motion .you-area>*,.picking .chosen,.picking .unchosen,.land-motion .you-area .center,.table-reveal .reveal-cards .flipcard{animation:none}}
+/* v0.12 separate table coordinate plane and foreground hand. Artwork 16:9. */
+.tablewrap{aspect-ratio:1.12;overflow:hidden;--table-top:21%;--table-height:63%}
+.table-art{top:var(--table-top);height:var(--table-height);background-size:100% 100%}
+.tablewrap .op-area,.tablewrap .you-area{display:block;position:absolute;left:0;top:var(--table-top);width:100%;height:var(--table-height);transform:none;pointer-events:none}
+.tablewrap .table-slot{position:absolute;transform:none;display:grid;place-items:center;pointer-events:auto}
+.tablewrap .op-area .table-slot{top:12%;height:9.4%;width:9.2%}
+.tablewrap .op-area .slot-0{left:35.3%;transform:skewX(-12deg)}
+.tablewrap .op-area .slot-1{left:45.4%}
+.tablewrap .op-area .slot-2{left:55.3%;transform:skewX(12deg)}
+.tablewrap .you-area .table-slot{top:40.5%;height:11.5%;width:11.7%}
+.tablewrap .you-area .slot-0{left:31.4%;transform:skewX(-15deg)}
+.tablewrap .you-area .slot-1{left:44.2%}
+.tablewrap .you-area .slot-2{left:56.9%;transform:skewX(15deg)}
+.tablewrap .table-slot .choice-back,.tablewrap .table-slot .op-back{width:100%;height:100%;aspect-ratio:auto;min-height:0;margin:0;border-radius:4px;font-size:clamp(9px,3.5cqw,24px);gap:0;background:linear-gradient(135deg,#251725,#43243e);border:1px solid #d6b99c;box-shadow:0 2px 3px #0008}
+.tablewrap .table-slot .choice-back small{font-size:clamp(7px,2cqw,12px)}
+.tablewrap .centerline{top:40.1%;width:24%;z-index:3}
+.tablewrap .pot{padding:2px;gap:1px}.tablewrap .pot label{font-size:clamp(6px,1.8cqw,11px)}.tablewrap .betgroup b{font-size:clamp(7px,2cqw,12px)}.tablewrap .potchips{max-height:12px}
+.foreground-hand{position:absolute;z-index:4;bottom:6%;left:50%;transform:translateX(-50%);display:flex;gap:8px;justify-content:center;align-items:end;width:70%;pointer-events:none}
+.foreground-hand .center{position:relative;width:clamp(55px,20cqw,125px);flex:none}
+.foreground-hand .art-card.card{width:100%;height:auto!important;aspect-ratio:3/4;box-shadow:0 5px 12px #000b}
+.foreground-hand .tag{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1.2;padding:2px 5px;border-width:1px}
+.opponent-hand{position:absolute;z-index:2;top:14%;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.opponent-hand .op-back{width:clamp(18px,6cqw,42px);height:auto;aspect-ratio:3/4;font-size:12px;padding:0;border-radius:3px;background:#362138;border:1px solid #b99b85}
+.opponent-hand .op-back small{display:none}
+.deal-motion .op-area>.table-slot,.deal-motion .you-area>.table-slot{animation:none}
+.deal-motion .op-area .table-slot>*{animation:deal-op .38s cubic-bezier(.18,.8,.25,1) both}
+.deal-motion .you-area .table-slot>*{animation:deal-you .38s cubic-bezier(.18,.8,.25,1) both}
+.deal-motion .table-slot:nth-child(2)>*{animation-delay:.09s}.deal-motion .table-slot:nth-child(3)>*{animation-delay:.18s}
+.tablewrap .picking .chosen{animation:choose-to-hand .38s ease-in both}.tablewrap .picking .unchosen{animation:discard-card .38s both}
+@keyframes choose-to-hand{to{transform:translateY(230%) scale(1.3);opacity:0}}
+.land-motion .foreground-hand .center:last-child{animation:land-card .35s both}
+@media(prefers-reduced-motion:reduce){.deal-motion .table-slot>*,.tablewrap .picking .chosen,.tablewrap .picking .unchosen,.land-motion .foreground-hand .center{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 円卓版 v0.11</small>
+    <small>能力なしプレイテスト / 円卓版 v0.12</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -373,20 +405,16 @@ function chipSquares(n,cls){return Array.from({length:n},()=>`<span class="chip 
 function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${js}">${t}</button>`}
 function phaseLabel(){return({choice:'CHOICE',call:'DECISION',bet:'BET TIME',show:'BATTLE',result:'RESULT',end:'END'})[g.phase]||''}
 function renderOpponentArea(){
-  let h='';
-  if(g.phase==='choice')h+=g.deal[1].map((_,i)=>backCardHtml('CPU'+(i+1))).join('');
-  else if(g.h[1].length){
-    h+=g.h[1].map((_,i)=>backCardHtml(i===0&&g.h[1].length===2?'KEEP':'HAND')).join('');
-  }else h+=slotHtml('CPU手札なし');
-  return h;
+ return g.phase==='choice'?g.deal[1].map((_,i)=>'<div class="table-slot slot-'+i+'">'+backCardHtml('')+'</div>').join(''):'';
 }
 function renderPlayerArea(){
-  let h='';
-  if(g.h[0].length&&g.phase!=='choice'){
-    h+=g.h[0].map((c,i)=>`<div class="center">${cardHtml(c)}<div class="tag">${g.h[0].length===2?(i===0?'KEEP':'CHOICE'):'HAND'}</div></div>`).join('');
-  }else if(g.phase!=='choice')h+=slotHtml('YOUR HAND');
-  if(g.phase==='choice')h+=g.deal[0].map((_,i)=>`<button class="choice-back" onclick="choose(${i})">◇<small>${i+1}</small></button>`).join('');
-  return h;
+ return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="choice-back" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')">◇<small>'+(i+1)+'</small></button></div>').join(''):'';
+}
+function renderForegroundHand(){
+ return g.h[0].map((c,i)=>'<div class="center">'+cardHtml(c)+'<div class="tag">'+(g.phase==='choice'||g.h[0].length===2&&i===0?'KEEP':'HAND')+'</div></div>').join('');
+}
+function renderOpponentHand(){
+ return g.h[1].map(()=>backCardHtml('')).join('');
 }
 function renderChoiceRow(){
   return `<div class="actions">${g.deal[0].map((_,i)=>`<button class="choice-back" onclick="choose(${i})">◇<small>選択 ${i+1}</small></button>`).join('')}</div>`;
@@ -444,7 +472,7 @@ function matchupCells(){
 }
 let lastDealState=null,lastDealTurn=-1,lastRenderPhase="";
 function render(){
-  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure" aria-hidden="true"><svg viewBox="0 0 180 150"><path d="M13 145V106Q13 78 64 76L116 76Q167 78 167 106V145Z" fill="#39233e" stroke="#b49a86" stroke-width="2"/><path d="M63 78L90 109L117 78L104 69H76Z" fill="#b9a795"/><ellipse cx="90" cy="43" rx="31" ry="39" fill="#d5c1a9" stroke="#231822" stroke-width="3"/><path d="M65 80L90 116L115 80M90 116V145" fill="none" stroke="#a18a7c" stroke-width="2"/></svg></div><div class="table-art" aria-hidden="true"></div>
+  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure" aria-hidden="true"><svg viewBox="0 0 180 150"><path d="M13 145V106Q13 78 64 76L116 76Q167 78 167 106V145Z" fill="#39233e" stroke="#b49a86" stroke-width="2"/><path d="M63 78L90 109L117 78L104 69H76Z" fill="#b9a795"/><ellipse cx="90" cy="43" rx="31" ry="39" fill="#d5c1a9" stroke="#231822" stroke-width="3"/><path d="M65 80L90 116L115 80M90 116V145" fill="none" stroke="#a18a7c" stroke-width="2"/></svg></div><div class="table-art" aria-hidden="true"></div><div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
     <div class="player-side"><div class="sidehead"><span>OPPONENT${g.phase==='choice'&&g.h[1].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${soulBar(1)}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     <div class="centerline"><div class="pot"><label>最終BET / 有効 ${Math.min(...g.bet)} 枚</label><div class="betgroup redside"><b>CPU ${g.bet[1]}</b><div class="potchips">${chipSquares(g.bet[1],'red')}</div></div><div class="betgroup"><b>YOU ${g.bet[0]}</b><div class="potchips">${chipSquares(g.bet[0],'blue')}</div></div></div></div>
     <div class="player-side"><div class="sidehead"><span>PLAYER${g.phase==='choice'&&g.h[0].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${soulBar(0)}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
