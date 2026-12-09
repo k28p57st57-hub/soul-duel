@@ -216,13 +216,22 @@ body{background:#17121d;color:#eadbca}header small{color:#c5adbc}.board{backgrou
 .deal-phase .foreground-hand{left:11%;bottom:3%;width:20%;gap:0}.deal-phase .foreground-hand .center{width:clamp(44px,16cqw,105px)}
 .flipcard{width:clamp(58px,19vw,115px)}
 .tablewrap .player-side:last-child .sidehead{bottom:0;z-index:6}
+/* v0.16 common back artwork; perspective plane only on dealt cards */
+.choice-back,.op-back,.flipback,.tablewrap .table-slot .choice-back,.tablewrap .table-slot .op-back,.opponent-hand .op-back{background:#18121d url('card-back.svg') center/100% 100% no-repeat;border:0;box-shadow:0 2px 4px #0009;color:transparent}
+.choice-back small,.op-back small{display:none}
+.tablewrap .op-area .table-slot,.tablewrap .you-area .table-slot{transform:none;perspective:300px}
+.tablewrap .table-slot>*{transform-origin:center;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);border-radius:2px;filter:drop-shadow(0 2px 2px #0009)}
+.tablewrap .op-area .slot-0,.tablewrap .you-area .slot-0{transform:skewX(-7deg)}
+.tablewrap .op-area .slot-2,.tablewrap .you-area .slot-2{transform:skewX(7deg)}
+.tablewrap .table-slot .choice-back,.tablewrap .table-slot .op-back{width:100%;height:100%;background-size:100% 100%;border:0;box-shadow:none}
+.pair-guide{padding:10px;border:1px solid #c5a686;background:#fbf4eb;border-radius:12px;margin-bottom:12px}.pair-guide h3{margin:0;color:#55394d}.pair-guide p{font-size:12px;margin:6px 0}.pair-example{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.pair-example .art-card.mini-card{width:clamp(35px,12vw,64px)}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 円卓版 v0.15</small>
+    <small>能力なしプレイテスト / 円卓版 v0.16</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -434,7 +443,7 @@ function cardArt(s,n,cls){
  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'art-missing\')"><span class="art-range '+(compact?'range-text':'rank-text')+type+'">'+str+'</span></span>';
 }
 function cardHtml(c,mini=false){return cardArt(c.s,c.n,mini?'mini-card':'card')}
-function backCardHtml(txt='?'){return `<span class="op-back">◇<small>${txt}</small></span>`}
+function backCardHtml(txt='?'){return `<span class="op-back" aria-label="裏向きカード"></span>`}
 function slotHtml(txt){return `<span class="slot"><small>${txt}</small></span>`}
 function chipSquares(n,cls){return Array.from({length:n},()=>`<span class="chip ${cls}"></span>`).join('')}
 function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${js}">${t}</button>`}
@@ -443,7 +452,7 @@ function renderOpponentArea(){
  return g.phase==='choice'?g.deal[1].map((_,i)=>'<div class="table-slot slot-'+i+'">'+backCardHtml('')+'</div>').join(''):'';
 }
 function renderPlayerArea(){
- return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="choice-back" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')">◇<small>'+(i+1)+'</small></button></div>').join(''):'';
+ return g.phase==='choice'?g.deal[0].map((_,i)=>'<div class="table-slot slot-'+i+'"><button class="choice-back" aria-label="カード '+(i+1)+' を選ぶ" onclick="choose('+i+')"></button></div>').join(''):'';
 }
 function renderForegroundHand(){
  const selected=g.phase==='show'?options(g.h[0])[g.selectedOption??0]:null;
@@ -533,12 +542,13 @@ function render(){
   document.getElementById('app').innerHTML=h;
   if(g.phase==='choice'&&(lastDealState!==g||lastDealTurn!==g.t)){lastDealState=g;lastDealTurn=g.t;document.querySelector('.tablewrap')?.classList.add('deal-motion')}if(g.phase==='call'&&lastRenderPhase==='choice')document.querySelector('.tablewrap')?.classList.add('land-motion');lastRenderPhase=g.phase;
 }
+function pairGuide(){return '<section class="pair-guide"><h3>ペア統合</h3><p>死神以外の同じ数字2枚。異なるシンボルでも成立。数字を合計（最大9）し、構成シンボルのどちらかを選択して通常カードとして勝負する。</p><div class="pair-example">'+cardHtml({s:0,n:3},true)+'<b>＋</b>'+cardHtml({s:1,n:3},true)+'<b>→</b>'+cardHtml({s:0,n:6},true)+'<small>または</small>'+cardHtml({s:1,n:6},true)+'</div><p>例：太陽5＋月5なら太陽9または月9。死神同士は通常ペア不可。</p></section>'}
 function openRef(type){
   const titles={public:'公開済みカード',match:'相性表',roles:'特殊役一覧',log:'対戦履歴'};
   let body='';
   if(type==='public')body=`<div class="public-lists"><div class="public-pile"><strong>公開後に破棄 ${g.publicDiscard.length}枚</strong><div class="pilecards">${g.publicDiscard.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div><div class="public-pile"><strong>公開後に除外 ${g.publicOut.length}枚</strong><div class="pilecards">${g.publicOut.map(c=>cardHtml(c,true)).join('')||'なし'}</div></div></div><p>捨て札合計 ${g.discard.length}枚 / 除外合計 ${g.out.length}枚</p><small>非公開カードの内容は表示しません。</small>`;
   if(type==='match')body=matchupCells()+'<p>同シンボルは数字が大きい方が勝利。同値は引き分け。</p><p>ペア統合：死神を除き、同じ数字なら異なるシンボルでも統合できる。構成シンボルのどちらかを選び、合計は最大9。</p>';
-  if(type==='roles')body='<p>同じ役同士は恩赦。特殊役同士の相性は試験設定。</p><div class="rolegrid">'+ROLE_CARDS.map((cards,r)=>roleCard(r,cards)+'<small>勝てる役：'+R.filter((_,i)=>M[r][i]>0).join('・')+'<br>負ける役：'+(R.filter((_,i)=>M[r][i]<0).join('・')||'なし')+'</small>').join('')+'</div>';
+  if(type==='roles')body=pairGuide()+'<p>同じ特殊役同士は恩赦。特殊役同士の相性は試験設定。</p><div class="rolegrid">'+ROLE_CARDS.map((cards,r)=>roleCard(r,cards)+'<small>勝てる役：'+R.filter((_,i)=>M[r][i]>0).join('・')+'<br>負ける役：'+(R.filter((_,i)=>M[r][i]<0).join('・')||'なし')+'</small>').join('')+'</div>';
   if(type==='log')body='<div class="log">'+g.log.join('\n')+'</div>';
   const el=document.createElement('div');el.className='refsheet';el.innerHTML=`<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>${titles[type]}</strong><button onclick="this.closest('.refsheet').remove()">閉じる ×</button></div>${body}</div>`;el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el);
 }
@@ -547,7 +557,7 @@ function revealCards(groups,title,resolve){
   if(revealing)return;revealing=true;
   const state=g;
   const el=document.createElement('div');el.className='reveal-layer table-reveal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard ${x.singleFromTwo?'active-reveal-card':''}"><div class="flipinner"><div class="flipface flipback">◇</div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div><div class="used-label"></div></div>`;
+  const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard ${x.singleFromTwo?'active-reveal-card':''}"><div class="flipinner"><div class="flipface flipback" aria-label="裏向きカード"></div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div><div class="used-label"></div></div>`;
   el.innerHTML=`<div class="reveal-stage"><div class="reveal-title">${title}</div><div class="reveal-row">${groups.map(side).join('<div class="reveal-vs">VS</div>')}</div><div class="reveal-result" aria-live="polite"></div><button class="reveal-next primary">閉じる / 結果へ</button></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
   setTimeout(()=>{if(g!==state){el.remove();revealing=false;document.body.style.overflow='';return}resolve();const result=el.querySelector('.reveal-result');result.innerHTML='<div class="result-message"></div>'+soulFlow(g.lastFlow);result.querySelector('.result-message').textContent=g.message;el.querySelectorAll('.used-label').forEach((n,i)=>n.textContent=groups[i].used||'');result.classList.add('visible');const btn=el.querySelector('.reveal-next');btn.classList.add('visible');btn.onclick=()=>{el.remove();revealing=false;document.body.style.overflow=''}},1550);
