@@ -305,13 +305,25 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 @keyframes slot-glint{0%{opacity:0;transform:translateY(-25%) scale(1.1)}65%{opacity:.85;transform:none}100%{opacity:0;transform:none}}
 .tablewrap .picking .printed-choice.chosen:before{content:""!important;position:absolute;inset:0;border:2px solid #a9eaff;pointer-events:none;animation:slot-glint .38s both}
 @media(prefers-reduced-motion:reduce){.deal-motion .printed-slot:before,.tablewrap .picking .printed-choice.chosen:before{animation:none!important;opacity:0}}
+/* v0.20 occupied slots: transparent face with a thin raised rim */
+.tablewrap .table-slot .printed-slot{overflow:visible}
+.tablewrap .table-slot .printed-slot:before{content:""!important;position:absolute;inset:0;background:none!important;border:0;clip-path:none;opacity:1;pointer-events:none;animation:none;box-shadow:none}
+.tablewrap .table-slot .printed-slot:after{content:""!important;position:absolute;inset:0;pointer-events:none;opacity:1;clip-path:none;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M12 2H88L98 94L2 94Z' fill='none' stroke='%23f4d4a0' stroke-width='2.2' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2 94L3 99H97L98 94' fill='%23b39169' stroke='%23e3c49e' stroke-width='1'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;filter:drop-shadow(0 2px 1px #0007);animation:none}
+.tablewrap .you-area .printed-choice:after{filter:drop-shadow(0 0 2px #78d8ec) drop-shadow(0 2px 1px #0007)}
+.tablewrap .op-area .printed-slot:after{filter:drop-shadow(0 0 2px #ee8fae) drop-shadow(0 2px 1px #0007)}
+.deal-motion .table-slot .printed-slot:after{animation:rim-arrive .46s ease-out both}
+.deal-motion .table-slot:nth-child(2) .printed-slot:after{animation-delay:.09s}.deal-motion .table-slot:nth-child(3) .printed-slot:after{animation-delay:.18s}
+@keyframes rim-arrive{from{opacity:0;transform:translate(45%,35%) scale(.8)}to{opacity:1;transform:none}}
+.tablewrap .picking .printed-choice.chosen:after{animation:rim-pick .38s both}.tablewrap .picking .printed-choice.unchosen:after{animation:rim-discard .38s both}
+@keyframes rim-pick{to{transform:translateY(180%) scale(1.15);opacity:0}}@keyframes rim-discard{to{opacity:0;transform:translateX(60%)}}
+@media(prefers-reduced-motion:reduce){.tablewrap .table-slot .printed-slot:after{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.19</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.20</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
