@@ -1,20 +1,398 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOUL DUEL prototype</title><style>*{box-sizing:border-box} :root{color-scheme:light;--ink:#201d2b;--accent:#e45179;--paper:#fff;--muted:#716b80}body{margin:0 auto;max-width:760px;padding:12px 14px max(20px,env(safe-area-inset-bottom));background:#eeeaf2;color:var(--ink);font:15px system-ui,sans-serif}h1{font-size:21px;letter-spacing:.12em;margin:0}header{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}header small{font-size:10px;letter-spacing:.06em}section{background:#fff;border:1px solid #dcd6e2;border-radius:16px;padding:14px;margin:10px 0}button{font:inherit;font-weight:800;border:1px solid #d3cbdc;border-radius:12px;background:white;color:var(--ink);padding:12px;cursor:pointer;min-height:48px;touch-action:manipulation}button:active{transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.primary{background:#24202e;color:white;border-color:#24202e}button.attack{background:#d92e5e;color:white;border-color:#d92e5e}button.keep{background:#e2eafc;color:#294a91;border-color:#a3b5e1}button.danger{color:#b92d50} .row,.actions,.cards{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.actions button{flex:1;min-width:100px}.cards{flex-wrap:nowrap;min-height:106px}.card{width:clamp(62px,20vw,94px);height:clamp(90px,27vw,124px);display:inline-flex;flex-direction:column;justify-content:space-between;align-items:center;vertical-align:middle;border-radius:12px;background:#fff;border:2px solid currentColor;padding:8px;box-shadow:0 3px 0 #00000012;flex-shrink:0}.card b{align-self:flex-start;font-size:19px;line-height:1}.card strong{font-size:40px;line-height:1}.card em{font-size:10px;font-style:normal;letter-spacing:.08em;font-weight:800}.back{background:repeating-linear-gradient(45deg,#2c263a,#2c263a 8px,#393149 8px,#393149 16px);color:white;border:2px solid #fff;outline:1px solid #292337;justify-content:center;font-size:29px}.s0{color:#a66a00}.s1{color:#7850be}.s2{color:#007e99}.s3{color:#bf3454}.arena{background:#24202e;color:white;border:0;overflow:hidden;padding:12px 14px}.arena small{color:#d5ccde}.status{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.12em;color:#ded6e6}.turn{background:white;color:#24202e;border-radius:20px;padding:4px 10px;font-weight:900}.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0 8px}.duel>div{text-align:center}.duel strong{font-size:36px;display:block;line-height:1.1;font-variant-numeric:tabular-nums}.duel label{font-size:11px;font-weight:800;letter-spacing:.14em}.you{color:#9dc6ff}.cpu{color:#ff9ab8}.avatar{width:56px;height:56px;border:2px solid #ff9ab8;border-radius:50%;display:grid;place-items:center;background:#3d3147;font-size:26px;margin:auto auto 4px}.pot{border-top:1px solid #ffffff24;margin-top:10px;padding-top:10px;text-align:center;font-size:12px}.pot b{font-size:23px;margin:0 6px}.meter{display:flex;overflow:hidden;border-radius:5px;height:5px;background:#54495e}.meter i{background:#9dc6ff}.meter i+i{background:#ff9ab8}.phase{font-size:10px;font-weight:900;letter-spacing:.18em;color:#79668e}.result{font-weight:850;font-size:18px;margin:4px 0 12px;line-height:1.45}.hand-label{text-align:center;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.1em;margin:8px 0}.hand-wrap{display:flex;justify-content:center;gap:10px}.hand-slot{text-align:center}.hand-slot small{display:block;margin-top:4px;font-size:10px}.choice-wrap{background:#f1edf5;border-radius:12px;padding:12px 8px;margin:10px 0}.raisebox{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}.raisebox input{min-width:56px;width:62px;text-align:center;font:inherit;font-size:18px;border:1px solid #bcb2c9;border-radius:10px;padding:10px 2px}.raisebox button{flex:1}.outcome{background:#f1edf5;border-radius:12px;padding:12px;font-weight:800;text-align:center}.tools{padding:10px 12px}details{border-top:1px solid #e2dce8;padding:9px 0}details:first-child{border-top:0}summary{cursor:pointer;font-weight:750;font-size:13px}#log{white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;padding:10px 0;line-height:1.6}small{color:var(--muted)}.rules{font-size:12px;line-height:1.6;margin-top:12px}.rules p{margin:8px 0}.utility{display:flex;justify-content:flex-end}.utility button{min-height:36px;font-size:12px;padding:7px 12px}.battle-options{display:grid;gap:8px}.battle-options button{text-align:left}.phasehint{font-size:12px;color:var(--muted);margin:8px 0}.chips{display:flex;justify-content:center;gap:3px;margin-top:6px;min-height:8px;flex-wrap:wrap}.chips i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.8}@media(min-width:600px){.arena{padding:18px}.duel strong{font-size:46px}.card{height:125px;width:92px}}@media(max-width:360px){body{padding:8px}.duel strong{font-size:30px}section{padding:10px}.card strong{font-size:34px}}</style><header><h1>SOUL DUEL</h1><small>PLAYTEST / v0.2</small></header><div id="app"></div><details class="rules"><summary>ルール・特殊役</summary><p>太陽＞月＞星＞太陽。同シンボルは数字勝負。死神は通常必勝、ただし死神1は太陽9、死神9は太陽1に負ける。死神1が死神9に負けると即ゲーム敗北。同値死神は有効ベット消滅。</p><p>BB 太陽1+9：太陽・死神に勝つ。LN 月1+9：太陽に勝つ。SN 星1+9：通常全勝、死神に負けると即敗北。EC 太陽1+月9：数字1以外に勝つ。77：偶数に勝つ。DP 死神1+9：単独全勝、役全敗。同じ役は恩赦。通常の同一ペアは合算、上限9。</p><p>役相性：BBはSN・77に勝つ、LNはBB・ECに勝つ、SNはLN・ECに勝つ、ECはBB・77に勝つ、77はLN・SNに勝つ。全役がDPに勝つ。</p></details><script>
-const S=['☀','☾','★','☠'],N=['太陽','月','星','死神'],R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','ラッキーセブン','デスパレード'],M=[[0,-1,1,-1,1,1],[1,0,-1,1,-1,1],[-1,1,0,1,-1,1],[1,-1,-1,0,1,1],[-1,1,1,-1,0,1],[-1,-1,-1,-1,-1,0]];let g;const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const name=c=>N[c.s]+c.n;const label=o=>o.r!==undefined?R[o.r]:name(o)+(o.cards.length===2?'（統合）':'');function options(h){let a=h.map(c=>({...c,cards:[c]}));if(h.length===2){let [x,y]=h;let r=-1;if(x.n===7&&y.n===7)r=4;else if(x.s===y.s&&Math.min(x.n,y.n)===1&&Math.max(x.n,y.n)===9)r=x.s===3?5:x.s;else if(h.some(c=>c.s===0&&c.n===1)&&h.some(c=>c.s===1&&c.n===9))r=3;if(r>=0)a.push({r,cards:h});else if(x.s===y.s&&x.n===y.n&&x.s!==3)a.push({s:x.s,n:Math.min(9,x.n*2),cards:h})}return a}
-function compare(a,b){if(a.r!==undefined&&b.r!==undefined)return M[a.r][b.r];if(b.r!==undefined)return -compare(b,a);if(a.r!==undefined){switch(a.r){case 0:return b.s===0||b.s===3?1:-1;case 1:return b.s===0?1:-1;case 2:return b.s===3?-2:1;case 3:return b.n===1?-1:1;case 4:return b.s!==3&&b.n%2===0?1:-1;case 5:return 1}}if(a.s===3&&b.s===3)return a.n===b.n?0:a.n>b.n?2:-2;if(a.s===3)return b.s===0&&b.n===10-a.n?-1:1;if(b.s===3)return -compare(b,a);return a.s===b.s?Math.sign(a.n-b.n):(a.s+1)%3===b.s?1:-1}
-function start(){let deck=[];for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)for(let k=0;k<2;k++)deck.push({s,n,id:deck.length});g={deck:shuffle(deck),discard:[],out:[],h:[[],[]],chips:[15,15],t:0,log:[],phase:'',stats:{keep:0,battle:0,fold:0}};next()}
-function log(s){g.log.unshift('T'+g.t+' '+s)}function next(){if(g.chips.some(x=>x===0)){g.phase='end';render();return}g.t++;if(g.deck.length<6){g.deck=shuffle(g.deck.concat(g.discard));g.discard=[];if(g.deck.length<6){g.deck=shuffle(g.deck.concat(g.out));g.out=[]}log('山札再シャッフル')}g.forced=g.chips.map((n,i)=>n<g.t||g.h[i].length>0);let b=Math.min(g.t,...g.chips);g.bet=[b,b];g.deal=[g.deck.splice(0,3),g.deck.splice(0,3)];g.phase='choice';g.message='運命のカードを1枚選択';render()}
-function choose(i){for(let p=0;p<2;p++){let j=p?Math.floor(Math.random()*3):i;g.h[p].push(g.deal[p][j]);g.discard.push(...g.deal[p].filter((_,k)=>k!==j))}g.cpuCall=g.forced[1]?'A':(g.h[1][0].s!==3&&Math.random()<Math.max(.08,.56-g.t*.055)?'K':'A');g.phase='call';g.message='ATTACK / KEEP を選択';render()}
-function settle(w,n){if(w<0)return;g.chips[w]+=n;g.chips[1-w]-=n}function clear(p,used=[]){g.out.push(...used);g.discard.push(...g.h[p].filter(c=>!used.includes(c)));g.h[p]=[]}
-function call(a){let b=g.cpuCall;log('YOU '+a+' / CPU '+b);if(a==='K')g.stats.keep++;if(a==='K'&&b==='K'){finish('双方KEEP：チップ返却');return}if(a!==b){let w=a==='A'?0:1;settle(w,g.bet[w]);let cards=g.h[w].map(name).join('・');clear(w,[...g.h[w]]);finish((w?'CPU':'YOU')+' 一方的ATTACK：'+cards+' 除外');return}g.phase='bet';g.stats.battle++;g.actor=g.chips[0]<=g.chips[1]?0:1;g.checks=0;g.message='BET TIME';if(g.bet[0]===Math.min(...g.chips)){showdown();return}advance()}
-function strength(o){let sum=0;for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)sum+=Math.sign(compare(o,{s,n}));return sum/29}function best(h){return options(h).sort((a,b)=>strength(b)-strength(a))[0]}function advance(){if(g.actor===0){render();return}let o=best(g.h[1]),v=strength(o),diff=g.bet[0]-g.bet[1],cap=Math.min(...g.chips);if(diff>0){if(v<-.15&&Math.random()<.55){action('fold',0,1);return}if(cap>g.bet[0]&&v>.55&&Math.random()<.25){action('raise',Math.min(cap,g.bet[0]+1+Math.floor(Math.random()*2)),1);return}action('call',0,1)}else if(cap>g.bet[1]&&Math.random()<(v>.4?.6:.12)){action('raise',Math.min(cap,g.bet[1]+1+Math.floor(Math.random()*2)),1)}else action('check',0,1)}
-function action(a,n=0,p=0){if(g.phase!=='bet'||g.actor!==p)return;let q=1-p,cap=Math.min(...g.chips);if(a==='fold'){g.stats.fold++;settle(q,g.bet[p]);let msg='FOLD '+(p?'CPU':'YOU')+'：'+g.h.map(h=>h.map(name).join('・')).join(' / ');clear(0);clear(1);finish(msg);return}if(a==='raise'){if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;log((p?'CPU':'YOU')+' RAISE '+n)}else if(a==='call'){g.bet[p]=g.bet[q];log((p?'CPU':'YOU')+' CALL');showdown();return}else {if(g.bet[p]!==g.bet[q])return;g.checks++;log((p?'CPU':'YOU')+' CHECK');if(g.checks===2){showdown();return}}g.actor=q;advance()}
-function showdown(){g.phase='show';g.message='使用カードを選択';render()}function fight(i){let a=options(g.h[0])[i],b=best(g.h[1]),v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';if(Math.abs(v)===2){let w=v>0?0:1;g.chips[w]+=g.chips[1-w];g.chips[1-w]=0;clear(w,(w?b:a).cards);clear(1-w);msg+='強制敗北 '+(w?'YOU':'CPU')}else if(v){let w=v>0?0:1;settle(w,n);clear(w,(w?b:a).cards);clear(1-w);msg+=(w?'CPU':'YOU')+' 勝利 '+n+'枚'}else if(a.r!==undefined&&b.r!==undefined){let w=g.chips[0]<g.chips[1]?0:g.chips[1]<g.chips[0]?1:-1;settle(w,1);clear(0);clear(1);msg+='恩赦'}else if(a.s===3&&b.s===3){g.chips=g.chips.map(c=>c-n);clear(0,a.cards);clear(1,b.cards);msg+='消滅 '+n+'枚ずつ'}else{clear(0);clear(1);msg+='DRAW'}finish(msg)}function finish(msg){log(msg);g.message=msg;g.phase=g.chips.some(c=>c===0)?'end':'result';render()}
-function card(c){return `<span class="card s${c.s}"><b>${c.n}</b><strong>${S[c.s]}</strong><em>${N[c.s]}</em></span>`}function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${js}">${t}</button>`}
-function render(){let phases={choice:'01 / CHOICE',call:'02 / DECISION',bet:'03 / BET TIME',show:'04 / BATTLE',result:'05 / RESULT',end:'FINAL RESULT'};let total=g.chips[0]+g.chips[1],dots=n=>'<div class="chips">'+ '<i></i>'.repeat(n)+'</div>';let h=`<section class="arena"><div class="status"><span class="turn">TURN ${String(g.t).padStart(2,'0')}</span><span>DECK ${g.deck.length} / 58</span></div><div class="duel"><div class="you"><label>YOU</label><strong>${g.chips[0]}</strong><small>SOUL</small>${dots(g.chips[0])}</div><div><div class="avatar">♠</div><small>VS</small></div><div class="cpu"><label>RIVAL / CPU</label><strong>${g.chips[1]}</strong><small>SOUL</small>${dots(g.chips[1])}</div></div><div class="meter"><i style="width:${total?100*g.chips[0]/total:50}%"></i><i style="width:${total?100*g.chips[1]/total:50}%"></i></div><div class="pot"><span>YOU</span><b class="you">${g.bet[0]}</b><small>BET</small><b class="cpu">${g.bet[1]}</b><span>CPU</span><br><small>CPU手札 ${g.h[1].length}枚 ${g.forced[1]?' / ATTACK必須':''}</small></div></section><section><div class="phase">${phases[g.phase]}</div><div class="result">${g.message}</div>`;
-if(g.h[0].length){h+='<div class="hand-label">YOUR HAND</div><div class="hand-wrap">'+g.h[0].map((c,i)=>`<div class="hand-slot">${card(c)}<small>${g.phase==='choice'||g.h[0].length===2&&i===0?'KEEP':'CHOICE'}</small></div>`).join('')+'</div>'}
-if(g.phase==='choice')h+='<div class="choice-wrap"><div class="hand-label">運命を選択</div><div class="cards">'+g.deal[0].map((_,i)=>`<button aria-label="カード${i+1}" class="card back" onclick="choose(${i})">◇<small style="color:#ddd">${i+1}</small></button>`).join('')+'</div></div>';
-if(g.phase==='call')h+='<p class="phasehint">'+(g.forced[0]?'このターンはATTACK必須':'相手と同時に行動を決定')+'</p><div class="actions">'+btn('ATTACK',"call('A')",false,'attack')+btn('KEEP',"call('K')",g.forced[0],'keep')+'</div>';
-if(g.phase==='bet'){let diff=g.bet[1]>g.bet[0],cap=Math.min(...g.chips),min=Math.max(...g.bet)+1;h+='<p class="phasehint">'+(diff?'相手がレイズ：追加 '+(g.bet[1]-g.bet[0])+' 枚でコール':'現在のベットで勝負するか、レイズする')+'</p><div class="actions">'+(diff?btn('CALL',"action('call')",false,'primary'):btn('CHECK',"action('check')",false,'primary'))+btn('FOLD',"action('fold')",false,'danger')+'</div>';if(cap>=min)h+=`<div class="raisebox"><button aria-label="減らす" onclick="document.getElementById('raise').stepDown()">−</button><input aria-label="合計ベット額" id="raise" type="number" inputmode="numeric" min="${min}" max="${cap}" value="${min}"><button aria-label="増やす" onclick="document.getElementById('raise').stepUp()">＋</button>${btn('RAISE',"action('raise',Number(document.getElementById('raise').value))",false,'attack')}${btn('ALL IN',`action('raise',${cap})`,false,'primary')}</div><p class="phasehint">レイズ後の合計額：${min}〜${cap}枚</p>`}
-if(g.phase==='show')h+='<p class="phasehint">使用するカード・特殊役を選択すると公開します。</p><div class="battle-options">'+options(g.h[0]).map((o,i)=>btn(label(o),`fight(${i})`,false,o.r!==undefined?'primary':'')).join('')+'</div>';
-if(g.phase==='result')h+='<div class="actions">'+btn('NEXT TURN　→','next()',false,'primary')+'</div>';if(g.phase==='end')h+=`<div class="outcome"><h2>${g.chips.every(c=>c===0)?'DRAW':g.chips[0]?'YOU WIN':'YOU LOSE'}</h2><p>KEEP ${g.stats.keep} / BATTLE ${g.stats.battle} / FOLD ${g.stats.fold}</p></div><div class="actions">${btn('再戦','start()',false,'primary')}</div>`;
-h+=`</section><section class="tools"><details><summary>除外カード　${g.out.length}枚</summary><p>${g.out.map(name).join(' / ')||'なし'}</p></details><details><summary>対戦履歴　${g.log.length}件</summary><div id="log">${g.log.join('\n')}</div></details><small>捨て札 ${g.discard.length}枚（非公開分を含む）</small></section><div class="utility">${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div>`;document.getElementById('app').innerHTML=h}start();</script></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOUL DUEL prototype</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#efecf5;--ink:#211d2b;--paper:#fff;--muted:#6f6a7d;--line:#2a2436;
+  --blue:#3d72ff;--blue2:#d9e6ff;--red:#ef5a68;--red2:#ffe0e3;--gold:#c68a11;
+  --moon:#7a5bda;--star:#168aa5;--death:#b53d61;--wood1:#b9855d;--wood2:#8f6244;
+}
+body{margin:0 auto;max-width:900px;padding:14px 12px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:10px}
+h1{font-size:22px;letter-spacing:.12em;margin:0}
+header small{display:block;color:var(--muted)}
+.card,.chip,.rolecard,.mini-card,.slot,.choice-back,.op-back,.tiny{border:2px solid var(--line);border-radius:12px}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:10px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.board{padding:12px;background:linear-gradient(#f8f4ed,#f4e8d9 30%, #d9b08d 30%, #c18a60 55%, #ad764f 55%, #996745 100%);overflow:hidden}
+.statusbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff8;border:2px solid #0002;font-weight:700}
+.message{font-weight:800;font-size:17px;padding:8px 10px;border-radius:12px;background:#ffffffcc;border:2px solid #0002}
+.tablewrap{position:relative;border-radius:18px;padding:12px;background:linear-gradient(180deg,var(--wood1),var(--wood2));border:3px solid #6e4b34;box-shadow:inset 0 0 0 2px #d9ab87}
+.player-side{display:flex;flex-direction:column;gap:6px;align-items:center}
+.sidehead{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;text-shadow:0 1px 0 #0005}
+.soulnum{display:inline-flex;align-items:center;gap:8px;background:#fff1;padding:5px 8px;border-radius:999px;border:1px solid #fff4}
+.soulnum .num{font-size:22px;color:#fff}
+.soulbar{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:18px}
+.soulbar i{width:10px;height:10px;border-radius:3px;display:block;box-shadow:0 1px 0 #0004 inset}
+.soulbar.blue i{background:var(--blue)} .soulbar.red i{background:var(--red)}
+.op-area,.you-area{min-height:110px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+.centerline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:10px 0}
+.betcol{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-weight:700}
+.betnum{font-size:22px;background:#fff1;border:1px solid #fff4;padding:4px 10px;border-radius:12px;min-width:58px;text-align:center}
+.pot{background:#fff2;border:2px solid #fff4;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:150px}
+.pot label{font-size:12px;letter-spacing:.08em;color:#fff}
+.potchips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:34px}
+.chip{width:20px;height:20px;border-radius:6px;display:inline-block}
+.chip.blue{background:var(--blue)} .chip.red{background:var(--red)}
+.card,.choice-back,.op-back,.slot{width:78px;height:108px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.card b{font-size:30px;line-height:1} .card strong{font-size:26px;line-height:1} .card em{font-style:normal;font-size:12px;font-weight:800}
+.card.s0{color:var(--gold)} .card.s1{color:var(--moon)} .card.s2{color:var(--star)} .card.s3{color:var(--death)}
+.choice-back,.op-back{background:linear-gradient(135deg,#2a2436,#43395a);color:#fff;font-size:32px;font-weight:900}
+.choice-back small,.op-back small{font-size:12px;color:#ddd}
+.slot{background:#ffffff33;color:#fff;border-style:dashed}
+.slot small{font-weight:700;text-align:center}
+.hand-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.tag{padding:4px 8px;border-radius:999px;background:#fff;color:var(--ink);border:2px solid var(--line);font-size:12px;font-weight:800}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:2px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--ink);color:#fff} button.attack{background:#ffecf0;color:#6d1026} button.keep{background:#eef3ff;color:#173a8b} button.danger{background:#fff0f0;color:#8b1d2a}
+button.mini{padding:8px 10px}
+.controls-grid{display:grid;gap:12px}
+.raisebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.raisebox input{width:90px;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit;font-weight:800;text-align:center}
+.phasehint{color:var(--muted);font-weight:700;margin:.2em 0 .6em}
+.optionlist{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.optionbtn{min-width:150px;text-align:left}
+.optionbtn.selected{outline:3px solid var(--blue);background:#eef4ff}
+.preview{display:grid;gap:10px}
+.preview .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.infobox{background:#f7f5fb;border:2px solid #ddd5ea;border-radius:14px;padding:10px}
+.infobox h3{margin:0 0 6px;font-size:16px}
+.infobox p{margin:.25em 0}
+.loss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loss-list{background:#fff;border:2px solid #e1dbe9;border-radius:12px;padding:8px;max-height:150px;overflow:auto}
+.rolegrid,.matchgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rolecard{padding:10px;background:#fff}
+.rolecard h4{margin:0 0 6px;font-size:15px}
+.mini-cards{display:flex;gap:6px;margin-bottom:6px}
+.mini-card,.tiny{width:38px;height:52px;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;font-weight:800}
+.mini-card b,.tiny b{font-size:17px;line-height:1}
+.mini-card strong,.tiny strong{font-size:13px;line-height:1}
+.mini-card.s0,.tiny.s0{color:var(--gold)} .mini-card.s1,.tiny.s1{color:var(--moon)} .mini-card.s2,.tiny.s2{color:var(--star)} .mini-card.s3,.tiny.s3{color:var(--death)}
+.matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cell{background:#fff;border:2px solid #e3dde9;border-radius:14px;padding:8px;text-align:center}
+.cell h4{margin:0 0 4px;font-size:14px}
+.cell p{margin:4px 0 0;font-size:12px;color:#554f61}
+details summary{cursor:pointer;font-weight:800}
+.public-lists{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.public-pile{background:#f7f5fb;border:2px solid #ddd5ea;border-radius:14px;padding:8px}
+.public-pile .pilecards{display:flex;gap:6px;flex-wrap:wrap;max-height:180px;overflow:auto}
+.log{white-space:pre-wrap;max-height:180px;overflow:auto;background:#f7f5fb;padding:10px;border:2px solid #ddd5ea;border-radius:12px}
+.center{text-align:center}
+@media (max-width:640px){
+  body{padding:10px 10px calc(18px + env(safe-area-inset-bottom));font-size:14px}
+  h1{font-size:19px}
+  .centerline{grid-template-columns:1fr;gap:8px}
+  .pot{order:-1;min-width:auto}
+  .public-lists,.loss-grid,.rolegrid,.matchgrid{grid-template-columns:1fr}
+  .card,.choice-back,.op-back,.slot{width:72px;height:100px}
+  .optionbtn{min-width:130px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>SOUL DUEL</h1>
+    <small>能力なしプレイテスト / UI試作 v0.3</small>
+  </div>
+  <div class="badge">心理戦 × 賭け × 特殊役</div>
+</header>
+<div id="app"></div>
+<script>
+const S=['☀','☾','★','☠'];
+const N=['太陽','月','星','死神'];
+const R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','ラッキーセブン','デスパレード'];
+const RSHORT=['BB','LN','SN','EC','77','DP'];
+const M=[[0,-1,1,-1,1,1],[1,0,-1,1,-1,1],[-1,1,0,1,-1,1],[1,-1,-1,0,1,1],[-1,1,1,-1,0,1],[-1,-1,-1,-1,-1,0]];
+let g;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const copyCard=c=>({s:c.s,n:c.n,id:c.id});
+const name=c=>N[c.s]+c.n;
+const label=o=>o.r!==undefined?R[o.r]:name(o)+(o.cards.length===2?'（統合）':'');
+const shortLabel=o=>o.r!==undefined?RSHORT[o.r]:name(o)+(o.cards.length===2?'統合':'' );
+function options(h){
+  let a=h.map(c=>({...c,cards:[c]}));
+  if(h.length===2){
+    let [x,y]=h;let r=-1;
+    if(x.n===7&&y.n===7)r=4;
+    else if(x.s===y.s&&Math.min(x.n,y.n)===1&&Math.max(x.n,y.n)===9)r=x.s===3?5:x.s;
+    else if(h.some(c=>c.s===0&&c.n===1)&&h.some(c=>c.s===1&&c.n===9))r=3;
+    if(r>=0)a.push({r,cards:h});
+    else if(x.s===y.s&&x.n===y.n&&x.s!==3)a.push({s:x.s,n:Math.min(9,x.n*2),cards:h});
+  }
+  return a;
+}
+function compare(a,b){
+  if(a.r!==undefined&&b.r!==undefined)return M[a.r][b.r];
+  if(b.r!==undefined)return -compare(b,a);
+  if(a.r!==undefined){
+    switch(a.r){
+      case 0:return b.s===0||b.s===3?1:-1;
+      case 1:return b.s===0?1:-1;
+      case 2:return b.s===3?-2:1;
+      case 3:return b.n===1?-1:1;
+      case 4:return b.s!==3&&b.n%2===0?1:-1;
+      case 5:return 1;
+    }
+  }
+  if(a.s===3&&b.s===3)return a.n===b.n?0:(a.n>b.n?2:-2);
+  if(a.s===3)return b.s===0&&b.n===10-a.n?-1:1;
+  if(b.s===3)return -compare(b,a);
+  return a.s===b.s?Math.sign(a.n-b.n):((a.s+1)%3===b.s?1:-1);
+}
+function buildDeck(){
+  let deck=[];
+  for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)for(let k=0;k<2;k++)deck.push({s,n,id:deck.length});
+  return shuffle(deck);
+}
+function allGenericOptions(){
+  let singles=[];
+  for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)singles.push({s,n,cards:[{s,n}]});
+  let roles=[
+    {r:0,cards:[{s:0,n:1},{s:0,n:9}]},
+    {r:1,cards:[{s:1,n:1},{s:1,n:9}]},
+    {r:2,cards:[{s:2,n:1},{s:2,n:9}]},
+    {r:3,cards:[{s:0,n:1},{s:1,n:9}]},
+    {r:4,cards:[{s:0,n:7},{s:1,n:7}]},
+    {r:5,cards:[{s:3,n:1},{s:3,n:9}]}
+  ];
+  let merged=[];
+  for(let s=0;s<3;s++)for(let n=1;n<=9;n++)merged.push({s,n:Math.min(9,n*2),cards:[{s,n},{s,n}]});
+  return [...singles,...roles,...merged];
+}
+const GENERIC_OPTIONS=allGenericOptions();
+function lossesFor(o){
+  const singles=[]; const roles=[]; const merged=[]; const seen=new Set();
+  for(const x of GENERIC_OPTIONS){
+    if(compare(o,x)<0){
+      const key=(x.r!==undefined?'r'+x.r:'s'+x.s+'n'+x.n+'c'+x.cards.length);
+      if(seen.has(key)) continue; seen.add(key);
+      const txt=label(x);
+      if(x.r!==undefined) roles.push(txt); else if(x.cards.length===2) merged.push(txt); else singles.push(txt);
+    }
+  }
+  return {singles,roles,merged};
+}
+function roleDetail(r){
+  switch(r){
+    case 0:return '太陽1+9。太陽・死神に勝利、月・星に敗北。';
+    case 1:return '月1+9。太陽に勝利、月・星・死神に敗北。';
+    case 2:return '星1+9。通常カードに勝利。死神に負けると強制敗北。';
+    case 3:return '太陽1+月9。数字1に敗北、それ以外の通常カードに勝利。死神9にも勝つ。';
+    case 4:return '7+7。通常カードの偶数に勝利、奇数に敗北。';
+    case 5:return '死神1+9。単独カードに必勝、特殊役には全敗。';
+  }
+  return '';
+}
+function start(){
+  g={deck:buildDeck(),discard:[],out:[],publicDiscard:[],publicOut:[],h:[[],[]],chips:[15,15],t:0,log:[],phase:'',stats:{keep:0,battle:0,fold:0},selectedOption:null};
+  next();
+}
+function log(s){g.log.unshift('T'+g.t+' '+s)}
+function moveCards(cards,target,publicList,publicFlag=false){
+  target.push(...cards);
+  if(publicFlag)publicList.push(...cards.map(copyCard));
+}
+function clearHand(p,{used=[],usedToOut=true,revealUsed=false,revealUnused=false}={}){
+  const unused=g.h[p].filter(c=>!used.includes(c));
+  if(used.length){
+    if(usedToOut) moveCards(used,g.out,g.publicOut,revealUsed); else moveCards(used,g.discard,g.publicDiscard,revealUsed);
+  }
+  if(unused.length) moveCards(unused,g.discard,g.publicDiscard,revealUnused);
+  g.h[p]=[];
+}
+function next(){
+  if(g.chips.some(x=>x===0)){g.phase='end';render();return}
+  g.t++;
+  if(g.deck.length<6){
+    g.deck=shuffle(g.deck.concat(g.discard));g.discard=[];g.publicDiscard=[];
+    if(g.deck.length<6){g.deck=shuffle(g.deck.concat(g.out));g.out=[];g.publicOut=[]}
+    log('山札を再シャッフル');
+  }
+  g.forced=g.chips.map((n,i)=>n<g.t||g.h[i].length>0);
+  let b=Math.min(g.t,...g.chips);g.bet=[b,b];
+  g.deal=[g.deck.splice(0,3),g.deck.splice(0,3)];
+  g.selectedOption=null;g.phase='choice';g.message='裏向き3枚から運命のカードを1枚選択';render();
+}
+function choose(i){
+  for(let p=0;p<2;p++){
+    let j=p?Math.floor(Math.random()*3):i;
+    g.h[p].push(g.deal[p][j]);
+    moveCards(g.deal[p].filter((_,k)=>k!==j),g.discard,g.publicDiscard,false);
+  }
+  g.cpuCall=g.forced[1]?'A':(g.h[1][0].s!==3&&Math.random()<Math.max(.08,.56-g.t*.055)?'K':'A');
+  g.phase='call';g.message='ATTACK か KEEP を同時コール';render();
+}
+function settle(w,n){if(w<0)return;g.chips[w]+=n;g.chips[1-w]-=n}
+function call(a){
+  let b=g.cpuCall;log('YOU '+a+' / CPU '+b);if(a==='K')g.stats.keep++;
+  if(a==='K'&&b==='K'){finish('双方KEEP：チップは移動せず次ターンへ');return}
+  if(a!==b){
+    let w=a==='A'?0:1;settle(w,g.bet[w]);
+    let cards=g.h[w].map(name).join('・');
+    clearHand(w,{used:[...g.h[w]],usedToOut:true,revealUsed:true,revealUnused:true});
+    finish((w?'CPU':'YOU')+' 一方的ATTACK：'+cards+' を公開し除外');
+    return;
+  }
+  g.phase='bet';g.stats.battle++;g.actor=g.chips[0]<=g.chips[1]?0:1;g.checks=0;g.message='BET TIME';
+  if(g.bet[0]===Math.min(...g.chips)){showdown();return}
+  advance();
+}
+function strength(o){let sum=0;for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9)sum+=Math.sign(compare(o,{s,n,cards:[{s,n}]}));return sum/29}
+function best(h){return options(h).sort((a,b)=>strength(b)-strength(a))[0]}
+function advance(){
+  if(g.actor===0){render();return}
+  let o=best(g.h[1]),v=strength(o),diff=g.bet[0]-g.bet[1],cap=Math.min(...g.chips);
+  if(diff>0){
+    if(v<-.15&&Math.random()<.55){action('fold',0,1);return}
+    if(cap>g.bet[0]&&v>.55&&Math.random()<.25){action('raise',Math.min(cap,g.bet[0]+1+Math.floor(Math.random()*2)),1);return}
+    action('call',0,1)
+  }else if(cap>g.bet[1]&&Math.random()<(v>.4?.6:.12)){
+    action('raise',Math.min(cap,g.bet[1]+1+Math.floor(Math.random()*2)),1)
+  }else action('check',0,1)
+}
+function action(a,n=0,p=0){
+  if(g.phase!=='bet'||g.actor!==p)return;let q=1-p,cap=Math.min(...g.chips);
+  if(a==='fold'){
+    g.stats.fold++;settle(q,g.bet[p]);
+    let msg='FOLD '+(p?'CPU':'YOU')+'：'+g.h.map(h=>h.map(name).join('・')).join(' / ');
+    clearHand(0,{used:[...g.h[0]],usedToOut:false,revealUsed:true,revealUnused:true});
+    clearHand(1,{used:[...g.h[1]],usedToOut:false,revealUsed:true,revealUnused:true});
+    finish(msg);return;
+  }
+  if(a==='raise'){
+    if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;log((p?'CPU':'YOU')+' RAISE '+n)
+  }else if(a==='call'){
+    g.bet[p]=g.bet[q];log((p?'CPU':'YOU')+' CALL');showdown();return
+  }else{
+    if(g.bet[p]!==g.bet[q])return;g.checks++;log((p?'CPU':'YOU')+' CHECK');if(g.checks===2){showdown();return}
+  }
+  g.actor=q;advance();
+}
+function showdown(){g.phase='show';g.selectedOption=0;g.message='使用カード / 特殊役を選択';render()}
+function selectOption(i){g.selectedOption=i;render()}
+function fight(i){
+  let a=options(g.h[0])[i],b=best(g.h[1]),v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';
+  if(Math.abs(v)===2){
+    let w=v>0?0:1;g.chips[w]+=g.chips[1-w];g.chips[1-w]=0;
+    clearHand(w,{used:(w?b:a).cards,usedToOut:true,revealUsed:true,revealUnused:false});
+    clearHand(1-w,{used:(w?a:b).cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    msg+='強制敗北 '+(w?'CPU':'YOU');
+  }else if(v){
+    let w=v>0?0:1;settle(w,n);
+    clearHand(w,{used:(w?b:a).cards,usedToOut:true,revealUsed:true,revealUnused:false});
+    clearHand(1-w,{used:(w?a:b).cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    msg+=(w?'CPU':'YOU')+' 勝利 '+n+'枚';
+  }else if(a.r!==undefined&&b.r!==undefined){
+    let w=g.chips[0]<g.chips[1]?0:g.chips[1]<g.chips[0]?1:-1;
+    settle(w,1);
+    clearHand(0,{used:a.cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    clearHand(1,{used:b.cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    msg+='恩赦';
+  }else if(a.s===3&&b.s===3){
+    g.chips=g.chips.map(c=>c-n);
+    clearHand(0,{used:a.cards,usedToOut:true,revealUsed:true,revealUnused:false});
+    clearHand(1,{used:b.cards,usedToOut:true,revealUsed:true,revealUnused:false});
+    msg+='消滅 '+n+'枚ずつ';
+  }else{
+    clearHand(0,{used:a.cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    clearHand(1,{used:b.cards,usedToOut:false,revealUsed:true,revealUnused:false});
+    msg+='DRAW';
+  }
+  finish(msg);
+}
+function finish(msg){log(msg);g.message=msg;g.phase=g.chips.some(c=>c===0)?'end':'result';g.selectedOption=null;render()}
+function cardHtml(c,mini=false){return `<span class="${mini?'mini-card':'card'} s${c.s}"><b>${c.n}</b><strong>${S[c.s]}</strong><em>${N[c.s]}</em></span>`}
+function backCardHtml(txt='?'){return `<span class="op-back">◇<small>${txt}</small></span>`}
+function slotHtml(txt){return `<span class="slot"><small>${txt}</small></span>`}
+function chipSquares(n,cls){return Array.from({length:n},()=>`<span class="chip ${cls}"></span>`).join('')}
+function btn(t,js,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${js}">${t}</button>`}
+function phaseLabel(){return({choice:'CHOICE',call:'DECISION',bet:'BET TIME',show:'BATTLE',result:'RESULT',end:'END'})[g.phase]||''}
+function renderOpponentArea(){
+  let h='';
+  if(g.phase==='choice')h+=g.deal[1].map((_,i)=>backCardHtml('CPU'+(i+1))).join('');
+  else if(g.h[1].length){
+    h+=g.h[1].map((_,i)=>backCardHtml(i===0&&g.h[1].length===2?'KEEP':'HAND')).join('');
+  }else h+=slotHtml('CPU手札なし');
+  return h;
+}
+function renderPlayerArea(){
+  let h='';
+  if(g.h[0].length){
+    h+=g.h[0].map((c,i)=>`<div class="center">${cardHtml(c)}<div class="tag">${g.h[0].length===2?(i===0?'KEEP':'CHOICE'):'HAND'}</div></div>`).join('');
+  }else h+=slotHtml('YOUR HAND');
+  return h;
+}
+function renderChoiceRow(){
+  return `<div class="actions">${g.deal[0].map((_,i)=>`<button class="choice-back" onclick="choose(${i})">◇<small>選択 ${i+1}</small></button>`).join('')}</div>`;
+}
+function selectedOptionData(){
+  const opts=options(g.h[0]);
+  const idx=Math.max(0,Math.min(g.selectedOption??0,opts.length-1));
+  const o=opts[idx];
+  return {idx,o,losses:lossesFor(o)};
+}
+function renderBattlePicker(){
+  const opts=options(g.h[0]);
+  const {idx,o,losses}=selectedOptionData();
+  return `<div class="preview">
+    <div class="optionlist">${opts.map((x,i)=>`<button class="optionbtn ${i===idx?'selected':''}" onclick="selectOption(${i})">${shortLabel(x)}</button>`).join('')}</div>
+    <div class="top">
+      <div class="mini-cards">${o.cards.map(c=>cardHtml(c,true)).join('')}</div>
+      <div class="infobox"><h3>${label(o)}</h3><p>${o.r!==undefined?roleDetail(o.r):(o.cards.length===2?'同数同シンボル統合。数字を合算し、最大9として扱う。':'単独カードで勝負する。')}</p></div>
+    </div>
+    <div class="loss-grid">
+      <div class="loss-list"><strong>負けるカード</strong><div>${losses.singles.length?losses.singles.join(' / '):'なし'}</div></div>
+      <div class="loss-list"><strong>負ける役・統合</strong><div>${[...losses.roles,...losses.merged].length?[...losses.roles,...losses.merged].join(' / '):'なし'}</div></div>
+    </div>
+    <div class="actions">${btn('この手で勝負する',`fight(${idx})`,false,'primary')}</div>
+  </div>`;
+}
+function roleCard(r,cards){return `<div class="rolecard"><h4>${R[r]}</h4><div class="mini-cards">${cards.map(c=>cardHtml(c,true)).join('')}</div><div>${roleDetail(r)}</div></div>`}
+function matchupCells(){
+  const cells=[
+    {title:'太陽',cards:[{s:0,n:9},{s:0,n:1}],txt:'月に強く、星に弱い。死神1/9に特効カードあり。'},
+    {title:'月',cards:[{s:1,n:9},{s:1,n:1}],txt:'星に強く、太陽に弱い。'},
+    {title:'星',cards:[{s:2,n:9},{s:2,n:1}],txt:'太陽に強く、月に弱い。'},
+    {title:'死神',cards:[{s:3,n:1},{s:3,n:9}],txt:'通常は必勝。死神1は太陽9、死神9は太陽1に敗北。'}
+  ];
+  return `<div class="matrix">${cells.map(c=>`<div class="cell"><h4>${c.title}</h4><div class="mini-cards" style="justify-content:center">${c.cards.map(x=>cardHtml(x,true)).join('')}</div><p>${c.txt}</p></div>`).join('')}</div>`;
+}
+function render(){
+  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 58</div></div><div class="message">${g.message}</div><div class="tablewrap">
+    <div class="player-side"><div class="sidehead"><span>OPPONENT</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${Array.from({length:g.chips[1]},()=>'<i></i>').join('')}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
+    <div class="centerline"><div class="betcol"><span>YOU BET</span><div class="betnum">${g.bet[0]}</div>${chipSquares(g.bet[0],'blue')}</div><div class="pot"><label>CENTER POT</label><div class="potchips">${chipSquares(g.bet[0],'blue')}${chipSquares(g.bet[1],'red')}</div><div class="tag">有効獲得枚数 ${Math.min(...g.bet)}</div></div><div class="betcol"><span>CPU BET</span><div class="betnum">${g.bet[1]}</div>${chipSquares(g.bet[1],'red')}</div></div>
+    <div class="player-side"><div class="sidehead"><span>PLAYER</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${Array.from({length:g.chips[0]},()=>'<i></i>').join('')}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
+  </div></section>`;
+
+  h+=`<section class="panel controls-grid">`;
+  if(g.phase==='choice') h+=`<div><div class="phasehint">手前の3枚から1枚を選ぶ。残り2枚は非公開のまま捨て札へ。</div>${renderChoiceRow()}</div>`;
+  if(g.phase==='call') h+=`<div><div class="phasehint">ATTACKで勝負、KEEPで手札を温存。KEEPした次ターンはATTACK必須。</div><div class="actions">${btn('ATTACK',"call('A')",false,'attack')}${btn('KEEP',"call('K')",g.forced[0],'keep')}</div></div>`;
+  if(g.phase==='bet'){
+    const diff=g.bet[1]-g.bet[0], cap=Math.min(...g.chips), min=Math.max(...g.bet)+1;
+    h+=`<div><div class="phasehint">${diff>0?`CPUが ${diff} 枚上乗せ中。CALLして応じるか、FOLDで降りる。`:'CHECKで現状維持、またはRAISEで上乗せ。'}</div><div class="actions">${diff>0?btn('CALL',"action('call')",false,'primary'):btn('CHECK',"action('check')",false,'primary')}${btn('FOLD',"action('fold')",false,'danger')}</div>`;
+    if(cap>=min)h+=`<div class="raisebox"><button class="mini" onclick="document.getElementById('raise').stepDown()">−</button><input id="raise" type="number" min="${min}" max="${cap}" value="${min}"><button class="mini" onclick="document.getElementById('raise').stepUp()">＋</button>${btn('RAISE',"action('raise',Number(document.getElementById('raise').value))")}${btn('ALL IN',`action('raise',${cap})`)}</div>`;
+    h+='</div>';
+  }
+  if(g.phase==='show') h+=renderBattlePicker();
+  if(g.phase==='result') h+=`<div class="actions">${btn('NEXT TURN →','next()',false,'primary')}</div>`;
+  if(g.phase==='end') h+=`<div class="center"><h2>${g.chips.every(c=>c===0)?'DRAW':g.chips[0]?'YOU WIN':'YOU LOSE'}</h2><p>KEEP ${g.stats.keep} / BATTLE ${g.stats.battle} / FOLD ${g.stats.fold}</p><div class="actions" style="justify-content:center">${btn('再戦','start()',false,'primary')}</div></div>`;
+  h+=`<div class="actions">${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div></section>`;
+
+  h+=`<section class="panel"><details open><summary>公開済みカード</summary><div class="public-lists"><div class="public-pile"><strong>公開後に破棄されたカード ${g.publicDiscard.length}枚</strong><div class="pilecards">${g.publicDiscard.length?g.publicDiscard.map(c=>cardHtml(c,true)).join(''):'<span class="tag">まだなし</span>'}</div></div><div class="public-pile"><strong>公開後に除外されたカード ${g.publicOut.length}枚</strong><div class="pilecards">${g.publicOut.length?g.publicOut.map(c=>cardHtml(c,true)).join(''):'<span class="tag">まだなし</span>'}</div></div></div><small>※ 非公開の捨て札・除外はここには表示されません。</small></details></section>`;
+
+  h+=`<section class="panel"><details><summary>相性表（カード）</summary>${matchupCells()}</details><details><summary>特殊役一覧</summary><div class="rolegrid">${roleCard(0,[{s:0,n:1},{s:0,n:9}])}${roleCard(1,[{s:1,n:1},{s:1,n:9}])}${roleCard(2,[{s:2,n:1},{s:2,n:9}])}${roleCard(3,[{s:0,n:1},{s:1,n:9}])}${roleCard(4,[{s:0,n:7},{s:1,n:7}])}${roleCard(5,[{s:3,n:1},{s:3,n:9}])}</div></details></section>`;
+
+  h+=`<section class="panel"><details><summary>対戦履歴 ${g.log.length}件</summary><div class="log">${g.log.join('\n')}</div></details><small>捨て札合計 ${g.discard.length}枚 / 非公開除外込み総除外 ${g.out.length}枚</small></section>`;
+  document.getElementById('app').innerHTML=h;
+}
+start();
+</script>
+</body>
+</html>
