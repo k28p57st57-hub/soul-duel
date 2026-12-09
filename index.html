@@ -109,13 +109,21 @@ header{margin-bottom:5px;align-items:center}header .badge{display:none}header sm
 /* v0.6: visual matchup and soul settlement */
 .loss-grid{display:grid;grid-template-columns:1fr;gap:5px}.loss-list{max-height:none;overflow:visible;padding:6px 7px}.loss-list>strong{display:block;margin-bottom:4px;font-size:11px;color:#6d1026}.loss-cards,.loss-roles{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.loss-card{display:grid;justify-items:center;align-content:center;width:48px;height:55px;border:1.5px solid currentColor;border-radius:7px;background:#fff;gap:2px}.loss-card b{font-size:12px;line-height:1.15;white-space:nowrap}.loss-card strong{font-size:22px;line-height:1}.loss-card.s0{color:var(--gold)}.loss-card.s1{color:var(--moon)}.loss-card.s2{color:var(--star)}.loss-card.s3{color:var(--death)}.loss-role{display:grid;justify-items:center;gap:2px;padding:4px;border:1px solid #ddd5ea;border-radius:7px;background:#f7f5fb;min-width:64px}.loss-role .mini-cards{gap:2px}.loss-role .mini-card{width:24px;height:31px;border-width:1px;border-radius:4px}.loss-role .mini-card b{font-size:11px}.loss-role .mini-card strong{font-size:14px}.loss-role small{font-size:9px;line-height:1.1;font-weight:800}.loss-list details{margin-top:5px}.loss-list summary{font-size:10px;color:var(--muted)}.optionbtn{display:grid;justify-items:center;min-width:66px;gap:2px;text-align:center;padding:4px 6px;white-space:nowrap}.optionbtn .mini-cards{gap:2px}.optionbtn .mini-card{width:26px;height:35px;border-radius:5px}.optionbtn .mini-card b{font-size:13px}.optionbtn .mini-card strong{font-size:15px}.optionbtn .mini-card em{display:none}.optionbtn small{font-size:10px}.soulbar i{width:8px;height:8px;border:1px solid #fff4}.soulbar i.staked{opacity:.35;outline:1px dashed #fff}.pot label{font-size:10px}.betgroup{grid-template-columns:1fr;justify-items:center;gap:2px}.betgroup b{font-size:11px}.potchips{min-height:13px}.chip{box-shadow:inset 0 2px 0 #ffffff45,0 2px 0 #0005}.chip-flow{display:grid;gap:7px;padding:8px;border-radius:11px;background:#fff;color:var(--ink);margin:6px 0;text-align:center;border:1px solid #d8d2e1}.chip-flow .flow-head{font-size:12px;font-weight:900}.chip-flow .flow-piles{display:grid;grid-template-columns:1fr 58px 1fr;align-items:center;gap:4px}.flow-pile{font-size:11px;font-weight:800;line-height:1.3}.flow-pile strong{display:block;font-size:16px}.flow-pile.cpu{color:#b42b40}.flow-pile.you{color:#285bc9}.flow-track{position:relative;height:24px;display:grid;place-items:center;font-size:23px;line-height:1}.flow-track .flying{position:absolute;top:7px;width:11px;height:11px;border-radius:3px;border:1px solid #211d2b;animation:fly-right .7s both;animation-delay:calc(var(--i)*70ms)}.flow-track.left .flying{animation-name:fly-left}.flow-track .red{background:var(--red)}.flow-track .blue{background:var(--blue)}@keyframes fly-right{from{transform:translateX(-26px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateX(26px);opacity:0}}@keyframes fly-left{from{transform:translateX(26px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateX(-26px);opacity:0}}.reveal-result .chip-flow{font-size:12px;max-width:390px;margin:8px auto}.reveal-result{min-height:0}.reveal-stage{max-height:95dvh;overflow:auto}.reveal-side .used-label{font-size:12px;font-weight:800;color:#fff;min-height:15px}.soul-delta{font-size:12px;font-weight:900;color:#fff}.soul-delta.gain{color:#baffc5}.soul-delta.loss{color:#ffd0d4}.stake-note{font-size:9px;opacity:.85}.reveal-result .result-message{font-size:17px}.rolegrid .rolecard{font-size:12px}
 @media(prefers-reduced-motion:reduce){.flow-track .flying{animation:none;display:none}}
+/* v0.7 uploaded card art */
+.art-card{position:relative;overflow:hidden;padding:0!important;border:0!important;border-radius:5px!important;background:#100b12!important;display:inline-flex;flex:none;aspect-ratio:3/4;height:auto!important;isolation:isolate;container-type:inline-size;box-shadow:0 2px 4px #0005;vertical-align:middle}
+.art-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none}
+.art-card .art-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:2px}
+.art-card .art-range{position:absolute;z-index:2;left:80.57%;top:14.50%;transform:translate(-50%,-50%);color:#180f18;font:900 12cqw/1 Georgia,serif;white-space:nowrap;letter-spacing:-.06em}
+.art-card.card{width:78px}.you-area .art-card.card{width:75px}.you-area .choice-back,.you-area .slot{width:75px;height:100px}.op-area .op-back,.op-area .slot{width:52px;height:69px}
+.art-card.mini-card{width:49px}.preview .art-card.mini-card{width:50px}.optionbtn .art-card.mini-card{width:48px}.loss-role .art-card.mini-card{width:36px}.art-card.loss-card{width:65px}.loss-role{min-width:85px}.loss-role small{font-size:10px}.flipcard{width:clamp(53px,17vw,104px);height:auto;aspect-ratio:3/4}.flipfront{background:#100b12}.flipfront .art-card.card{width:100%;height:100%!important}.reveal-cards{gap:4px}.rolegrid .art-card.mini-card,.matrix .art-card.mini-card,.public-pile .art-card.mini-card{width:64px}.public-pile .pilecards{max-height:260px}.optionlist{padding:4px 3px 6px}.art-card img{user-select:none}
+@media(max-width:360px){.you-area .art-card.card,.you-area .choice-back,.you-area .slot{width:64px}.you-area .choice-back,.you-area .slot{height:85px}.art-card.loss-card{width:59px}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / UI試作 v0.6</small>
+    <small>能力なしプレイテスト / カードアート版 v0.7</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -318,7 +326,13 @@ function resolveFight(a,b){
   finish(msg);
 }
 function finish(msg){g.lastFlow={before:[...g.turnChips],after:[...g.chips],bet:[...g.bet]};log(msg);g.message=msg;g.phase=g.chips.some(c=>c===0)?'end':'result';g.selectedOption=null;render()}
-function cardHtml(c,mini=false){return `<span class="${mini?'mini-card':'card'} s${c.s}"><b>${c.n}</b><strong>${S[c.s]}</strong><em>${N[c.s]}</em></span>`}
+const ART_NAMES=['sun','moon','star','reaper'];
+function cardArt(s,n,cls){
+  const numeric=Number.isInteger(n)&&n>=1&&n<=9&&(s!==3||n===1||n===9);
+  const src=numeric?ART_NAMES[s]+'_'+n+'.png':'soul_final_'+ART_NAMES[s]+'.png';
+  return '<span class="'+cls+' art-card s'+s+'" role="img" aria-label="'+N[s]+' '+n+'"><span class="art-fallback"><b>'+n+'</b><strong>'+S[s]+'</strong></span><img src="'+src+'" alt="" decoding="async" draggable="false" onerror="this.style.display=\'none\'">'+(numeric?'':'<span class="art-range">'+n+'</span>')+'</span>';
+}
+function cardHtml(c,mini=false){return cardArt(c.s,c.n,mini?'mini-card':'card')}
 function backCardHtml(txt='?'){return `<span class="op-back">◇<small>${txt}</small></span>`}
 function slotHtml(txt){return `<span class="slot"><small>${txt}</small></span>`}
 function chipSquares(n,cls){return Array.from({length:n},()=>`<span class="chip ${cls}"></span>`).join('')}
@@ -355,7 +369,7 @@ function numberRange(ns,s){
   let spans=[],a=ns[0],b=a;for(let n of ns.slice(1)){if(n===b+1)b=n;else{spans.push([a,b]);a=b=n}}spans.push([a,b]);
   return spans.map(([a,b])=>a===b?String(a):b===9&&s!==3?a+'↑':a+'〜'+b);
 }
-function lossCard(s,n){return '<span class="loss-card s'+s+'" aria-label="'+N[s]+' '+n+'"><b>'+n+'</b><strong>'+S[s]+'</strong></span>'}
+function lossCard(s,n){return cardArt(s,/^[1-9]$/.test(n)?Number(n):n,'loss-card')}
 function visualLosses(o,merged=false){
   let html='';for(let s=0;s<4;s++){let ns=[...new Set(GENERIC_OPTIONS.filter(x=>x.r===undefined&&x.s===s&&(x.cards.length===2)===merged&&compare(o,x)<0).map(x=>x.n))].sort((a,b)=>a-b);html+=numberRange(ns,s).map(n=>lossCard(s,n)).join('')}return html||'<small>なし</small>';
 }
