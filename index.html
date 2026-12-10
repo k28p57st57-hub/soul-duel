@@ -304,13 +304,38 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .reserve-stacks .soul-stack{height:calc(13px + var(--count)*4px)}
 .table-bet-stacks .soul-stack{height:calc(13px + var(--count)*4px)}
 @media(max-width:420px){.reserve-stacks,.table-bet-stacks{column-gap:1px}.reserve-stacks .soul-stack,.table-bet-stacks .soul-stack{width:clamp(18px,5.1cqw,28px)}}
+/* v0.25 antique metal controls, heraldic turn seal, illustrated reference navigation */
+.board .gothic-status{display:grid;grid-template-columns:1fr 58px 1fr;gap:7px;align-items:center;justify-items:center;left:10px;right:10px;top:max(3px,env(safe-area-inset-top));height:58px;color:#edcf9f;font-family:Georgia,"Times New Roman",serif}
+.gothic-status:before,.gothic-status:after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#ac8a60 20%,#bda078 80%,transparent);z-index:-1}
+.gothic-status:before{top:13px}.gothic-status:after{bottom:13px}
+.phase-plaque,.deck-plaque{display:grid;text-align:center;gap:2px;background:#211724e8;padding:4px 8px;min-width:0}
+.gothic-status small{font-size:9px;letter-spacing:2px;color:#c3a681}.gothic-status strong{font-size:clamp(10px,3.2vw,16px);line-height:1.1}
+.turn-seal{width:56px;height:56px;border:1px solid #d2b17c;outline:1px solid #7d6349;outline-offset:-5px;border-radius:50%;background:radial-gradient(circle,#44313f,#211724 72%);display:grid;align-content:center;justify-items:center;box-shadow:0 0 8px #0009;position:relative}
+.turn-seal:before,.turn-seal:after{content:"";position:absolute;width:5px;height:5px;top:24px;transform:rotate(45deg);background:#d0ae7c}.turn-seal:before{left:-3px}.turn-seal:after{right:-3px}
+.turn-seal strong{font-size:clamp(18px,5.5vw,28px);font-weight:normal;letter-spacing:-1px}.turn-seal small{font-size:8px;letter-spacing:2px}
+.board .message{top:64px;max-width:94%;border:0;border-radius:0;background:#211724b8;color:#ead8bd;padding:3px 8px}
+#app>.controls-grid{background:linear-gradient(0deg,#17121df7,#281d2ae8);border-top:1px solid #a88a63;border-radius:0}
+.controls-grid .actions button,.controls-grid .raisebox button{position:relative;border:1px solid #b99a6e;border-radius:5px;background:linear-gradient(145deg,#4b3947,#251c29 52%,#392b37);color:#f5d8ad;font-family:Georgia,"Times New Roman",serif;font-weight:bold;letter-spacing:.6px;box-shadow:inset 0 0 0 2px #211724,inset 0 0 0 3px #9b7d5755,0 2px 3px #0006;min-height:39px}
+.controls-grid .actions button.attack,.controls-grid .actions button.primary{background:linear-gradient(145deg,#8d3a4c,#4c1c31 70%,#672a40);border-color:#d5a17f}
+.controls-grid .actions button.keep{background:linear-gradient(145deg,#36586c,#182d40 70%,#284455);border-color:#a1bfc9}
+.controls-grid .actions button.danger{background:linear-gradient(145deg,#49313a,#281c27);color:#dec2ac}
+.controls-grid .raisebox button:not(.mini){background:linear-gradient(145deg,#685039,#32252a 75%);border-color:#d6b77f}
+.controls-grid button:disabled{opacity:.42}
+.controls-grid .actions button:active:not(:disabled),.controls-grid .raisebox button:active:not(:disabled){filter:brightness(1.25);transform:translateY(1px)}
+.controls-grid .raisebox input{border:1px solid #ab8d68;border-radius:3px;background:#1b141f;color:#f2d2a0}
+.controls-grid>.actions:last-child button{min-height:24px;font-size:10px}
+.refnav.gothic-nav{background:linear-gradient(#2b202c,#19121d);border-top:1px solid #b89a6d;padding:3px 8px env(safe-area-inset-bottom);gap:7px;height:calc(45px + env(safe-area-inset-bottom))}
+.gothic-nav button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;border-radius:0;color:#e1c49a;font-size:10px;min-height:38px;padding:2px;box-shadow:none}
+.gothic-nav button+button{border-left:1px solid #987c553d}.gothic-nav button svg{width:19px;height:19px;flex:none}.gothic-nav button span{white-space:nowrap}
+.gothic-nav button:active{color:#fff0cc;background:#b99b7120}
+@media(max-height:650px){.board .gothic-status{height:46px;grid-template-columns:1fr 46px 1fr}.turn-seal{width:44px;height:44px}.turn-seal:before,.turn-seal:after{top:19px}.board .message{top:50px}.controls-grid .actions button,.controls-grid .raisebox button{min-height:33px}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.24</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.25</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -607,8 +632,10 @@ function matchupCells(){
 }
 let lastDealState=null,lastDealTurn=-1,lastRenderPhase="";
 const UI_ASSETS={opponentPortrait:'opponent.png',fallbackPortrait:'data:image/svg+xml,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 320\"><path d=\"M21 320L29 174Q35 142 86 133L154 133Q205 142 211 174L219 320Z\" fill=\"#39233e\" stroke=\"#b49a86\" stroke-width=\"3\"/><path d=\"M91 125L85 145L120 187L155 145L149 125\" fill=\"#c7af99\" stroke=\"#251a27\" stroke-width=\"2\"/><ellipse cx=\"120\" cy=\"76\" rx=\"46\" ry=\"58\" fill=\"#d5c1a9\" stroke=\"#231822\" stroke-width=\"3\"/><path d=\"M77 144L120 195L163 144M120 195V320M52 186L59 320M188 186L181 320\" fill=\"none\" stroke=\"#a18a7c\" stroke-width=\"3\"/><path d=\"M82 55Q120 12 158 55\" stroke=\"#39233e\" stroke-width=\"5\" fill=\"none\"/></svg>")};
+function romanTurn(n){let out='';for(const [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=t;n-=v}return out||'I'}
+function gothicNav(){const icons={public:'<rect x="5" y="3" width="12" height="16" rx="1"/><path d="M8 21H20V7M8 11l3-4 3 4-3 4z"/>',match:'<path d="M12 3v17M5 21h14M3 7h18M5 7l-4 8h8zm14 0-4 8h8z"/>',roles:'<path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2z"/><circle cx="12" cy="12" r="3"/>',log:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1zm0 0v16M5 8h4M5 12h4M15 8h4M15 12h4"/>'};return '<nav class="refnav gothic-nav">'+[['public','公開済み'],['match','相性表'],['roles','特殊役'],['log','履歴']].map(([k,t])=>'<button onclick="openRef(\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">'+icons[k]+'</svg><span>'+t+'</span></button>').join('')+'</nav>'}
 function render(){
-  let h=`<section class="panel board"><div class="statusbar"><div class="badge">TURN ${String(g.t).padStart(2,'0')}</div><div class="badge">PHASE ${phaseLabel()}</div><div class="badge">DECK ${g.deck.length} / 64</div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure"><img id="opponentPortrait" src="${UI_ASSETS.opponentPortrait}" alt="対戦相手" onerror="this.onerror=null;this.src=UI_ASSETS.fallbackPortrait"></div><div class="table-art" aria-hidden="true"></div>${reserveChips(0)}${reserveChips(1)}<div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
+  let h=`<section class="panel board"><div class="statusbar gothic-status"><div class="phase-plaque"><small>PHASE</small><strong>${phaseLabel()}</strong></div><div class="turn-seal" aria-label="ターン ${g.t}"><small>TURN</small><strong>${romanTurn(g.t)}</strong></div><div class="deck-plaque"><small>DECK</small><strong>${g.deck.length} / 64</strong></div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure"><img id="opponentPortrait" src="${UI_ASSETS.opponentPortrait}" alt="対戦相手" onerror="this.onerror=null;this.src=UI_ASSETS.fallbackPortrait"></div><div class="table-art" aria-hidden="true"></div>${reserveChips(0)}${reserveChips(1)}<div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
     <div class="player-side"><div class="sidehead"><span>OPPONENT${g.phase==='choice'&&g.h[1].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${soulBar(1)}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     ${renderTableBet()}
     <div class="player-side"><div class="sidehead"><span>PLAYER${g.phase==='choice'&&g.h[0].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${soulBar(0)}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
@@ -628,7 +655,7 @@ function render(){
   if(g.phase==='end') h+=`<div class="center"><h2>${g.chips.every(c=>c===0)?'DRAW':g.chips[0]?'YOU WIN':'YOU LOSE'}</h2><p>KEEP ${g.stats.keep} / BATTLE ${g.stats.battle} / FOLD ${g.stats.fold}</p><div class="actions" style="justify-content:center">${btn('再戦','start()',false,'primary')}</div></div>`;
   h+=`<div class="actions">${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div></section>`;
 
-  h+=`<nav class="refnav"><button onclick="openRef('public')">公開済み</button><button onclick="openRef('match')">相性表</button><button onclick="openRef('roles')">特殊役</button><button onclick="openRef('log')">履歴</button></nav>`;
+  h+=gothicNav();
   document.getElementById('app').innerHTML=h;
   if(g.phase==='choice'&&(lastDealState!==g||lastDealTurn!==g.t)){lastDealState=g;lastDealTurn=g.t;document.querySelector('.tablewrap')?.classList.add('deal-motion')}if(g.phase==='call'&&lastRenderPhase==='choice')document.querySelector('.tablewrap')?.classList.add('land-motion');lastRenderPhase=g.phase;
 }
