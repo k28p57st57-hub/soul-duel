@@ -366,13 +366,26 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .result-delta{display:flex;justify-content:space-around;gap:8px;font-size:11px;color:#e8c9a1;padding:3px}.result-delta b{font:700 23px Georgia,serif;margin-left:3px}.result-delta .gain{color:#a7e6be}.result-delta .loss{color:#ff9aa7}.result-delta small{font-size:9px}
 @media(max-height:650px){.duel-hud{top:68px}.board .tablewrap{top:108px;height:calc(100% - 108px)}}
 @media(max-width:370px){.duel-hud .sigil{display:none}.duel-hud .soul-identity b{font-size:10px}}
+/* v0.32: physical table plane is reserved between enemy HUD and player controls */
+.duel-hud.enemy-hud{grid-template-columns:1fr;max-width:460px;left:8px;right:8px}
+.player-hud{width:100%;max-width:460px;margin:0 auto 3px}
+.player-hud .soul-plate{position:static;display:flex;min-height:33px;padding:3px 6px;gap:5px;box-shadow:none}
+.player-hud .sigil{width:26px;height:26px}.player-hud .soul-total strong{font-size:19px}.player-hud .ability-plate{min-width:55px;padding:2px 4px}.player-hud .ability-plate strong{font-size:15px}.player-hud .ability-plate small:last-child{display:none}
+.board .tablewrap{top:128px;height:max(100px,calc(var(--control-top,70dvh) - 128px));--table-top:2%;--table-height:156%;--bet-y:30.3%}
+.tablewrap .table-bet{top:calc(var(--table-top) + var(--table-height) * .303);left:50%;width:42%;transform:translate(-50%,-50%);display:grid!important;grid-template-columns:1fr 1fr;gap:6%;align-items:end;min-height:0}
+.tablewrap .table-bet.skill-drop:not(:has(.table-bet-pile)){display:flex!important;min-height:38px}
+.tablewrap .table-bet-pile{min-width:0}.tablewrap .table-bet-stacks{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:1px}.tablewrap .table-bet-stacks .soul-stack{width:clamp(15px,4.3cqw,29px);max-width:30%;height:calc(11px + var(--count)*3px)}.tablewrap .table-bet-stacks .soul-disc{height:11px;min-height:8px;max-height:12px;bottom:calc(var(--level)*3px)}.tablewrap .table-bet-stacks .visible-special{height:17px}.tablewrap .table-bet-stacks .special-disc{height:100%;max-height:none;bottom:0}
+.foreground-hand,.deal-phase .foreground-hand{bottom:1%;max-height:28%;align-items:end}.foreground-hand .center{width:min(18cqw,105px,calc((var(--control-top,70dvh) - 128px)*.20))}.deal-phase .foreground-hand .center{width:min(14cqw,85px,calc((var(--control-top,70dvh) - 128px)*.18))}
+.opponent-hand{top:4%;left:79%}.cpu-reserve{top:20%}.you-reserve{top:64%}
+#app>.controls-grid{max-height:38dvh;gap:3px;padding-top:4px}.controls-grid .preview .loss-grid{max-height:65px}.controls-grid.phase-show .preview .top{display:none}.controls-grid .bet-forecast{margin:0}
+@media(max-height:650px){.board .tablewrap{top:108px;height:max(90px,calc(var(--control-top,70dvh) - 108px))}.player-hud .soul-plate{min-height:27px;padding:1px 4px}.player-hud .sigil{width:20px;height:20px}.player-hud .soul-total strong{font-size:16px}.player-hud .ability-plate small{font-size:8px}#app>.controls-grid{max-height:40dvh}.controls-grid .preview .loss-grid{max-height:42px}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.31</small>
+    <small>固有能力プレイテスト / v0.32</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -744,15 +757,16 @@ let replayIndex=0;
 function replayBody(){if(!g.replay.length)return '<p>完了したターンはありません。</p>';let f=g.replay[Math.max(0,Math.min(replayIndex,g.replay.length-1))];return '<div class="replay-turn"><button onclick="replayStep(-1)" '+(replayIndex===0?'disabled':'')+'>前</button><strong>TURN '+f.t+' / '+g.replay.length+'</strong><button onclick="replayStep(1)" '+(replayIndex===g.replay.length-1?'disabled':'')+'>次</button></div><p>YOU '+f.before[0]+' → '+f.after[0]+' / CPU '+f.before[1]+' → '+f.after[1]+'</p><p>BET YOU '+f.bet[0]+' / CPU '+f.bet[1]+'</p><p>自分の手札</p><div class="mini-cards">'+f.own.map(c=>cardHtml(c,true)).join('')+'</div>'+f.cards.map(x=>'<p>'+(x.p?'CPU':'YOU')+' 公開 '+x.used+'</p><div class="mini-cards">'+x.cards.map(c=>cardHtml(c,true)).join('')+'</div>').join('')+'<div class="log">'+f.events.join('\n')+'</div>'}
 function replayStep(n){replayIndex=Math.max(0,Math.min(g.replay.length-1,replayIndex+n));let el=document.getElementById('replayBody');if(el)el.innerHTML=replayBody()}
 function gothicNav(){const icons={public:'<rect x="5" y="3" width="12" height="16" rx="1"/><path d="M8 21H20V7M8 11l3-4 3 4-3 4z"/>',match:'<path d="M12 3v17M5 21h14M3 7h18M5 7l-4 8h8zm14 0-4 8h8z"/>',roles:'<path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2z"/><circle cx="12" cy="12" r="3"/>',log:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1zm0 0v16M5 8h4M5 12h4M15 8h4M15 12h4"/>'};return '<nav class="refnav gothic-nav">'+[['public','公開済み'],['match','相性表'],['roles','特殊役'],['log','履歴']].map(([k,t])=>'<button onclick="openRef(\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">'+icons[k]+'</svg><span>'+t+'</span></button>').join('')+'</nav>'}
+let tableObserver=null;function fitTable(){let board=document.querySelector('#app>.board'),ctrl=document.querySelector('#app>.controls-grid');if(!board||!ctrl)return;const resize=()=>{let top=ctrl.getBoundingClientRect().top-board.getBoundingClientRect().top;board.style.setProperty('--control-top',Math.max(120,top)+'px')};if(tableObserver)tableObserver.disconnect();if(typeof ResizeObserver!=='undefined'){tableObserver=new ResizeObserver(resize);tableObserver.observe(ctrl);tableObserver.observe(board)}resize()}
 function render(){
   const oldFx=lastSoulSnapshot; const newFx=soulSnapshot(); const movements=planSoulFx(oldFx,newFx); lastSoulSnapshot=newFx;
-  let h=`<section class="panel board ${g.chips[0]<g.t||g.chips[1]<g.t?'soul-crisis':Math.abs(g.chips[0]-g.chips[1])>=10?'soul-pressure':''}"><div class="statusbar gothic-status"><div class="phase-plaque"><small>PHASE</small><strong>${phaseLabel()}</strong></div><div class="turn-seal" aria-label="ターン ${g.t}"><small>TURN</small><strong>${romanTurn(g.t)}</strong></div><div class="deck-plaque"><small>DECK</small><strong>${g.deck.length} / 64</strong></div></div><div class="message">${g.message}</div><div class="duel-hud">${soulPlate(1)}${soulPlate(0)}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="table-art" aria-hidden="true"></div>${g.chips[0]<g.t||g.chips[1]<g.t?`<div class="void-warning"><span class="void-mouth" aria-hidden="true"></span><b>${g.chips[0]<g.t?'YOU':'CPU'} · KEEP不能</b></div>`:""}${g.skillFlash&&g.skill.some(Boolean)?`<div class="skill-flash">${g.skill.map((c,p)=>c?`<span><img src="${CHARACTERS[c.kind].front}" alt="">${p?"CPU":"YOU"} · ${CHARACTERS[c.kind].skill}</span>`:"").join("")}</div>`:""}${reserveChips(0)}${reserveChips(1)}<div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
+  let h=`<section class="panel board ${g.chips[0]<g.t||g.chips[1]<g.t?'soul-crisis':Math.abs(g.chips[0]-g.chips[1])>=10?'soul-pressure':''}"><div class="statusbar gothic-status"><div class="phase-plaque"><small>PHASE</small><strong>${phaseLabel()}</strong></div><div class="turn-seal" aria-label="ターン ${g.t}"><small>TURN</small><strong>${romanTurn(g.t)}</strong></div><div class="deck-plaque"><small>DECK</small><strong>${g.deck.length} / 64</strong></div></div><div class="message">${g.message}</div><div class="duel-hud enemy-hud">${soulPlate(1)}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="table-art" aria-hidden="true"></div>${g.chips[0]<g.t||g.chips[1]<g.t?`<div class="void-warning"><span class="void-mouth" aria-hidden="true"></span><b>${g.chips[0]<g.t?'YOU':'CPU'} · KEEP不能</b></div>`:""}${g.skillFlash&&g.skill.some(Boolean)?`<div class="skill-flash">${g.skill.map((c,p)=>c?`<span><img src="${CHARACTERS[c.kind].front}" alt="">${p?"CPU":"YOU"} · ${CHARACTERS[c.kind].skill}</span>`:"").join("")}</div>`:""}${reserveChips(0)}${reserveChips(1)}<div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
     <div class="player-side"><div class="sidehead"><span>OPPONENT${g.phase==='choice'&&g.h[1].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${soulBar(1)}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     ${renderTableBet()}
     <div class="player-side"><div class="sidehead"><span>PLAYER${g.phase==='choice'&&g.h[0].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${soulBar(0)}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
   </div></section>`;
 
-  h+=`<section class="panel controls-grid phase-${g.phase}">`;
+  h+=`<section class="panel controls-grid phase-${g.phase}"><div class="player-hud">${soulPlate(0)}</div>`;
   if(g.phase==='skill'){const c=specialFor(0),k=g.characters[0];h+=`<div><div class="phasehint">${k===0?'強欲：勝利後のBETで勝敗の移動枚数 ×'+2**g.streak[0]:'節制：このターンの通常のチップ損失を半減（1回消費）'}</div><div class="actions">${btn('通常 BET','chooseSkill(false)')}${btn(CHARACTERS[k].skill+' BET','chooseSkill(true)',!c,'primary')}</div></div>`;}
   if(g.phase==='attackSkill') h+=`<div><div class="phasehint">今回の勝負に強欲を賭ける？　倍率 ×${2**g.streak[0]}</div><div class="actions">${btn('通常 BET','chooseAttackSkill(false)')}${btn('強欲 BET','chooseAttackSkill(true)',!specialFor(0),'primary')}</div></div>`;
   if(g.phase==='choice') h+=`<div class="choice-controls"><div class="phasehint">カードを1枚選択</div><div class="actions">${[0,1,2].map(i=>btn('CHOICE '+(i+1),'choose('+i+')')).join('')}</div></div>`;
@@ -769,7 +783,7 @@ function render(){
   h+=`<div class="actions">${btn('キャラ交代',"if(confirm('キャラクターを交代して最初から対戦しますか？'))selectCharacter(1-playerCharacter)")}${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div></section>`;
 
   h+=gothicNav();
-  document.getElementById('app').innerHTML=h;bindChipDrag();g.skillFlash=false;
+  document.getElementById('app').innerHTML=h;fitTable();bindChipDrag();g.skillFlash=false;
   if(g.phase==='choice'&&(lastDealState!==g||lastDealTurn!==g.t)){lastDealState=g;lastDealTurn=g.t;document.querySelector('.tablewrap')?.classList.add('deal-motion')}if(g.phase==='call'&&lastRenderPhase==='choice')document.querySelector('.tablewrap')?.classList.add('land-motion');lastRenderPhase=g.phase;
   if(movements.length){if(revealing)pendingSoulFx={state:g,movements};else animateSoulFx(movements)}
 }
