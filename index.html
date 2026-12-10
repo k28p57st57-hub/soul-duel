@@ -379,13 +379,27 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .opponent-hand{top:4%;left:79%}.cpu-reserve{top:20%}.you-reserve{top:64%}
 #app>.controls-grid{max-height:38dvh;gap:3px;padding-top:4px}.controls-grid .preview .loss-grid{max-height:65px}.controls-grid.phase-show .preview .top{display:none}.controls-grid .bet-forecast{margin:0}
 @media(max-height:650px){.board .tablewrap{top:108px;height:max(90px,calc(var(--control-top,70dvh) - 108px))}.player-hud .soul-plate{min-height:27px;padding:1px 4px}.player-hud .sigil{width:20px;height:20px}.player-hud .soul-total strong{font-size:16px}.player-hud .ability-plate small{font-size:8px}#app>.controls-grid{max-height:40dvh}.controls-grid .preview .loss-grid{max-height:42px}}
+/* v0.34 fixed phase-independent viewport and shared chip geometry */
+#app{--controls-height:clamp(154px,30dvh,240px)}
+#app>.controls-grid{box-sizing:border-box;height:var(--controls-height);min-height:var(--controls-height);max-height:var(--controls-height);align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+#app>.controls-grid>.player-hud{position:sticky;top:0;z-index:2;background:#211724;margin-top:0}
+.tablewrap{--chip-w:clamp(20px,5.3cqw,38px);--special-w:clamp(22px,6.5cqw,45px);--chip-h:15px;--chip-step:4px;--special-h:24px}
+.tablewrap .reserve-stacks,.tablewrap .table-bet-stacks{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;max-width:100%}
+.tablewrap .reserve-stacks .soul-stack,.tablewrap .table-bet-stacks .soul-stack{width:var(--chip-w);max-width:none;flex:0 0 var(--chip-w);height:calc(13px + var(--count)*var(--chip-step));margin:0!important}
+.tablewrap .reserve-stacks .soul-disc,.tablewrap .table-bet-stacks .soul-disc{height:var(--chip-h);min-height:12px;max-height:19px;bottom:calc(var(--level)*var(--chip-step))}
+.tablewrap .reserve-stacks .visible-special,.tablewrap .table-bet-stacks .visible-special{width:var(--special-w);flex-basis:var(--special-w);height:var(--special-h)}
+.tablewrap .reserve-stacks .special-disc,.tablewrap .table-bet-stacks .special-disc{height:100%;min-height:0;max-height:none;bottom:0}
+.tablewrap .table-bet{width:48%;gap:4%}
+.tablewrap .soul-fx-chip{width:var(--chip-w);height:var(--chip-h)}
+@media(max-width:420px){.tablewrap{--chip-w:clamp(18px,5.1cqw,28px)}}
+@media(max-height:650px){#app{--controls-height:clamp(130px,31dvh,188px)}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.33</small>
+    <small>固有能力プレイテスト / v0.34</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
