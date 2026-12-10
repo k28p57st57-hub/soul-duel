@@ -422,13 +422,14 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .tablewrap .sidehead{display:none!important}.duel-hud .soul-plate,.player-hud .soul-plate{min-height:34px}
 /* v0.39 provisional roster */
 .proto-sigil{display:inline-grid;place-items:center;width:100%;height:100%;min-width:20px;min-height:20px;border-radius:50%;border:2px solid #c7a56d;background:radial-gradient(ellipse,#3d3047,#19121e);color:var(--sigil-color);font:bold 19px Georgia,serif;box-sizing:border-box;text-shadow:0 0 7px currentColor}.special-disc.dormant .proto-sigil{filter:grayscale(1);opacity:.7}.chip-info>.proto-sigil{width:100px;height:100px;display:grid;margin:12px auto;font-size:48px}.roster-modal label{display:block;margin:8px 0}.roster-modal select{font-size:16px;padding:7px;max-width:100%}.roster-grid{display:grid;gap:6px;margin-top:10px}.roster-grid details{border:1px solid #b89b79;border-radius:6px;padding:6px}.roster-grid summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.roster-grid summary img,.roster-grid summary .proto-sigil{width:32px;height:32px;object-fit:contain}.roster-grid p{font-size:13px;margin:5px 0}.peek-note{font-size:12px;color:#e6d3a8}
+.pride-note{padding:5px 8px;text-align:center;color:#ead4ff;background:#513765;border:1px solid #b18ae0;border-radius:5px;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.39</small>
+    <small>固有能力プレイテスト / v0.40</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -443,8 +444,8 @@ let g;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const copyCard=c=>({s:c.s,n:c.n,id:c.id});
 const name=c=>N[c.s]+c.n;
-const label=o=>o.r!==undefined?R[o.r]:name(o)+(o.cards.length===2?'（統合）':'');
-const shortLabel=o=>o.r!==undefined?RSHORT[o.r]:name(o)+(o.cards.length===2?'統合':'' );
+const label=o=>o.r!==undefined?R[o.r]:name(o)+(o.cards.length===2?'（統合）':'')+(o.pride?'（傲慢：数字比較9）':'');
+const shortLabel=o=>o.r!==undefined?RSHORT[o.r]:name(o)+(o.cards.length===2?'統合':'' )+(o.pride?' →9':'');
 const ROLE_CARDS=[[{s:0,n:1},{s:0,n:9}],[{s:1,n:1},{s:1,n:9}],[{s:2,n:1},{s:2,n:9}],[{s:0,n:1},{s:1,n:9}],[{s:3,n:1},{s:3,n:9}],[{s:1,n:1},{s:2,n:9}],[{s:1,n:9},{s:2,n:1}]];
 function options(h){
   let a=h.map(c=>({...c,cards:[c]}));
@@ -459,6 +460,7 @@ function options(h){
   return a;
 }
 function compare(a,b){
+  if(a.r===undefined&&b.r===undefined&&a.s===b.s&&a.s!==3&&(a.pride||b.pride))return Math.sign((a.pride?9:a.n)-(b.pride?9:b.n));
   if(a.r!==undefined&&b.r!==undefined)return M[a.r][b.r];
   if(b.r!==undefined)return -compare(b,a);
   if(a.r!==undefined){
@@ -518,7 +520,7 @@ function roleDetail(r){
 const CHARACTERS=[{name:'ゴウヨク',skill:'強欲',portrait:'greed_transparent.png',chip:'IMG_7254.png',front:'IMG_7253.png'},{name:'セッセイ',skill:'節制',portrait:'temperance_transparent.png',chip:'IMG_7256.png',front:'IMG_7257.png'}];
 Object.assign(CHARACTERS[0],{faction:'悪魔',palette:'赤・金',appearance:'赤いボブ、黒い角、大きな赤いリボン',personality:'勝利と生存への執着が強い。自尊心が崩れることを恐れる。',timing:'任意',sigil:'♛',color:'#dc7283'});
 Object.assign(CHARACTERS[1],{faction:'天使',palette:'クリーム・金',appearance:'淡い黄色のボブ、白い翼、光輪、控えめなドレス',personality:'欲望を抑えることを美徳とし、自分の喜びすら許せない。',timing:'強制',sigil:'✧',color:'#e5d4a1'});
-CHARACTERS.push(...[{"name":"ゴウマン","skill":"傲慢","faction":"悪魔","palette":"紫・白金","appearance":"白銀の縦ロール、王冠風の角、紫の軍装ドレス","personality":"礼儀正しく尊大。敗北は自分の存在価値を否定するものだと思う。","timing":"任意","description":"自分の総数が相手より多い状態で通常勝利すると、獲得＋1。","sigil":"♛","color":"#b18ae0","prototype":true},{"name":"シット","skill":"嫉妬","faction":"悪魔","palette":"緑・黒","appearance":"片目を隠す緑髪、左右非対称の角、鏡の装飾","personality":"相手の長所を褒めながら、そのすべてを欲しがる。","timing":"任意","description":"相手が固有チップを賭けている通常勝負で勝利すると、獲得＋2。","sigil":"◇","color":"#7acb93","prototype":true},{"name":"フンヌ","skill":"憤怒","faction":"悪魔","palette":"朱・鉄","appearance":"短い赤橙髪、欠けた角、鉄の手甲","personality":"短気だが弱者への侮辱を許さない。負けるほど冷静さを失う。","timing":"任意","description":"前ターンにチップを失っていれば、通常勝利時に獲得＋2。","sigil":"✦","color":"#ed835a","prototype":true},{"name":"ボウショク","skill":"暴食","faction":"悪魔","palette":"琥珀・茶","appearance":"丸い角、蜂蜜色の髪、大きなリボンと菓子風装飾","personality":"無邪気に何でも味わいたがり、満足することを知らない。","timing":"バトル","description":"ペア統合または特殊役で通常勝利すると、獲得＋2。","sigil":"♨","color":"#dbad61","prototype":true},{"name":"タイダ","skill":"怠惰","faction":"悪魔","palette":"紺・灰","appearance":"長い眠たげな青灰髪、垂れた角、ゆったりした寝間着風衣装","personality":"天才肌だが努力を嫌い、決断を後回しにする。","timing":"バトル","description":"自分がFOLDしたとき、損失−1（最低0）。","sigil":"☾","color":"#8798c7","prototype":true},{"name":"ショクヨク","skill":"色欲","faction":"悪魔","palette":"桃・深紅","appearance":"桃色の巻き髪、ハート形の角、舞踏会風の衣装","personality":"誰かに愛されたい気持ちが強く、相手の関心を独占したがる。","timing":"強制","description":"一方的ATTACKで勝利すると、獲得＋1。","sigil":"♡","color":"#e68fb2","prototype":true},{"name":"ケンソン","skill":"謙遜","faction":"天使","palette":"銀・水色","appearance":"短い銀髪、小さな光輪、控えめな水色の礼服","personality":"自分を低く評価しすぎるが、追い詰められると驚くほど強い。","timing":"任意","description":"自分の総数が相手より少ない状態で通常勝利すると、獲得＋2。","sigil":"▽","color":"#9ed2e6","prototype":true},{"name":"ジアイ","skill":"慈愛","faction":"天使","palette":"緑・白","appearance":"柔らかな若草色の長髪、丸い羽根、白いケープ","personality":"誰も見捨てられず、敵の苦しみにも心を痛める。","timing":"強制","description":"双方KEEPなら、次ターンの自分の配札の先頭1枚を表向きで確認できる。","sigil":"♥","color":"#a3d9b0","prototype":true},{"name":"ニンタイ","skill":"忍耐","faction":"天使","palette":"青・銀","appearance":"編み込んだ青髪、鎖模様の光輪、長いコート","personality":"どんな苦痛にも笑顔で耐えるが、限界を他人に伝えられない。","timing":"任意","description":"前ターンにチップを失っていれば、通常敗北時に損失−2（最低0）。","sigil":"⌛","color":"#83aee8","prototype":true},{"name":"ジュンケツ","skill":"純潔","faction":"天使","palette":"白・水晶","appearance":"白髪のストレート、透明な光輪、結晶の羽根","personality":"潔癖で誠実。曖昧さや矛盾を受け入れるのが苦手。","timing":"任意","description":"相手の強欲による倍率と通常移動枚数の加減効果を無効化する。節制は対象外。","sigil":"✧","color":"#e0e3f3","prototype":true},{"name":"キンベン","skill":"勤勉","faction":"天使","palette":"金・白","appearance":"金髪のポニーテール、歯車の光輪、作業服風の礼装","personality":"完璧主義で休むことに罪悪感を抱く。","timing":"任意","description":"前ターンも自分がATTACKしていた場合、通常勝利時に獲得＋1。","sigil":"⚙","color":"#e7c46b","prototype":true},{"name":"シンセツ","skill":"親切","faction":"天使","palette":"藤・桃","appearance":"淡い藤色のボブ、花の光輪、柔らかな丸い羽根","personality":"世話好きで、拒絶されても相手のためと思って行動する。","timing":"強制","description":"強制ATTACKではないターンにKEEPして敗北した場合、損失−1。","sigil":"✿","color":"#c7a6e4","prototype":true}]);
+CHARACTERS.push(...[{"name":"ゴウマン","skill":"傲慢","faction":"悪魔","palette":"紫・白金","appearance":"白銀の縦ロール、王冠風の角、紫の軍装ドレス","personality":"礼儀正しく尊大。敗北は自分の存在価値を否定するものだと思う。","timing":"任意","description":"傲慢をBETし、自分からALL IN（上限までRAISE）した場合、同シンボルの通常カード同士の数字比較で自分の数字を9として扱う。死神・特殊役・異シンボルとの相性は元のカードのまま。","sigil":"♛","color":"#b18ae0","prototype":true},{"name":"シット","skill":"嫉妬","faction":"悪魔","palette":"緑・黒","appearance":"片目を隠す緑髪、左右非対称の角、鏡の装飾","personality":"相手の長所を褒めながら、そのすべてを欲しがる。","timing":"任意","description":"相手が固有チップを賭けている通常勝負で勝利すると、獲得＋2。","sigil":"◇","color":"#7acb93","prototype":true},{"name":"フンヌ","skill":"憤怒","faction":"悪魔","palette":"朱・鉄","appearance":"短い赤橙髪、欠けた角、鉄の手甲","personality":"短気だが弱者への侮辱を許さない。負けるほど冷静さを失う。","timing":"任意","description":"前ターンにチップを失っていれば、通常勝利時に獲得＋2。","sigil":"✦","color":"#ed835a","prototype":true},{"name":"ボウショク","skill":"暴食","faction":"悪魔","palette":"琥珀・茶","appearance":"丸い角、蜂蜜色の髪、大きなリボンと菓子風装飾","personality":"無邪気に何でも味わいたがり、満足することを知らない。","timing":"バトル","description":"ペア統合または特殊役で通常勝利すると、獲得＋2。","sigil":"♨","color":"#dbad61","prototype":true},{"name":"タイダ","skill":"怠惰","faction":"悪魔","palette":"紺・灰","appearance":"長い眠たげな青灰髪、垂れた角、ゆったりした寝間着風衣装","personality":"天才肌だが努力を嫌い、決断を後回しにする。","timing":"バトル","description":"自分がFOLDしたとき、損失−1（最低0）。","sigil":"☾","color":"#8798c7","prototype":true},{"name":"ショクヨク","skill":"色欲","faction":"悪魔","palette":"桃・深紅","appearance":"桃色の巻き髪、ハート形の角、舞踏会風の衣装","personality":"誰かに愛されたい気持ちが強く、相手の関心を独占したがる。","timing":"強制","description":"一方的ATTACKで勝利すると、獲得＋1。","sigil":"♡","color":"#e68fb2","prototype":true},{"name":"ケンソン","skill":"謙遜","faction":"天使","palette":"銀・水色","appearance":"短い銀髪、小さな光輪、控えめな水色の礼服","personality":"自分を低く評価しすぎるが、追い詰められると驚くほど強い。","timing":"任意","description":"自分の総数が相手より少ない状態で通常勝利すると、獲得＋2。","sigil":"▽","color":"#9ed2e6","prototype":true},{"name":"ジアイ","skill":"慈愛","faction":"天使","palette":"緑・白","appearance":"柔らかな若草色の長髪、丸い羽根、白いケープ","personality":"誰も見捨てられず、敵の苦しみにも心を痛める。","timing":"強制","description":"双方KEEPなら、次ターンの自分の配札の先頭1枚を表向きで確認できる。","sigil":"♥","color":"#a3d9b0","prototype":true},{"name":"ニンタイ","skill":"忍耐","faction":"天使","palette":"青・銀","appearance":"編み込んだ青髪、鎖模様の光輪、長いコート","personality":"どんな苦痛にも笑顔で耐えるが、限界を他人に伝えられない。","timing":"任意","description":"前ターンにチップを失っていれば、通常敗北時に損失−2（最低0）。","sigil":"⌛","color":"#83aee8","prototype":true},{"name":"ジュンケツ","skill":"純潔","faction":"天使","palette":"白・水晶","appearance":"白髪のストレート、透明な光輪、結晶の羽根","personality":"潔癖で誠実。曖昧さや矛盾を受け入れるのが苦手。","timing":"任意","description":"相手の強欲による倍率と通常移動枚数の加減効果を無効化する。節制は対象外。","sigil":"✧","color":"#e0e3f3","prototype":true},{"name":"キンベン","skill":"勤勉","faction":"天使","palette":"金・白","appearance":"金髪のポニーテール、歯車の光輪、作業服風の礼装","personality":"完璧主義で休むことに罪悪感を抱く。","timing":"任意","description":"前ターンも自分がATTACKしていた場合、通常勝利時に獲得＋1。","sigil":"⚙","color":"#e7c46b","prototype":true},{"name":"シンセツ","skill":"親切","faction":"天使","palette":"藤・桃","appearance":"淡い藤色のボブ、花の光輪、柔らかな丸い羽根","personality":"世話好きで、拒絶されても相手のためと思って行動する。","timing":"強制","description":"強制ATTACKではないターンにKEEPして敗北した場合、損失−1。","sigil":"✿","color":"#c7a6e4","prototype":true}]);
 let playerCharacter=0,opponentCharacter=1;
 function timingOK(k,phase){const t=CHARACTERS[k]?.timing;return phase==='skill'?t!=='バトル':phase==='attackSkill'&&t!=='強制'}
 function skillForPhase(p,phase){return g.tokens[p].find(c=>usable(c,p)&&timingOK(c.kind,phase))}
@@ -551,9 +553,11 @@ function clearHand(p,{used=[],usedToOut=true,revealUsed=false,revealUnused=false
   if(unused.length) moveCards(unused,g.discard,g.publicDiscard,revealUnused);
   g.h[p]=[];
 }
+function prideActive(p){return g.skill[p]?.kind===2&&!!g.allIn?.[p]&&g.skill[1-p]?.kind!==11}
+function battleOptions(p){return options(g.h[p]).map(o=>prideActive(p)&&o.r===undefined&&o.s!==3?{...o,pride:true}:o)}
 function next(){
   if(g.chips.some(x=>x===0)){g.phase='end';render();return}
-  g.previousCalls=g.calls||[];g.calls=[];g.previousLoss=g.lastFlow?g.lastFlow.after.map((v,i)=>v<g.lastFlow.before[i]):[false,false];g.t++;g.turnEvents=[];g.turnReveal=[];g.turnOwn=[];g.turnChips=[...g.chips];g.lastFlow=null;
+  g.previousCalls=g.calls||[];g.calls=[];g.previousLoss=g.lastFlow?g.lastFlow.after.map((v,i)=>v<g.lastFlow.before[i]):[false,false];g.t++;g.allIn=[false,false];g.turnEvents=[];g.turnReveal=[];g.turnOwn=[];g.turnChips=[...g.chips];g.lastFlow=null;
   if(g.deck.length<6){
     g.deck=shuffle(g.deck.concat(g.discard));g.discard=[];g.publicDiscard=[];
     if(g.deck.length<6){g.deck=shuffle(g.deck.concat(g.out));g.out=[];g.publicOut=[]}
@@ -575,7 +579,7 @@ function commitChoice(i){
   g.turnOwn=g.h[0].map(copyCard);g.cpuCall=g.forced[1]?'A':(g.h[1][0].s!==3&&Math.random()<Math.max(.08,.56-g.t*.055)?'K':'A');
   g.phase='call';g.message='ATTACK か KEEP を同時コール';render();
 }
-function projectedTransfer(w,n,mode='battle'){if(w<0)return 0;const l=1-w,kind=p=>g.skill[p]?.kind,allowed=p=>kind(1-p)!==11,normal=mode==='battle'||mode==='unilateral';let a=g.skill.findIndex(c=>c?.kind===0);if(a>=0&&normal&&allowed(a))n*=2**Math.min(30,g.streak[a]);if(normal&&allowed(w)){if(kind(w)===2&&g.turnChips[w]>g.turnChips[l])n++;if(kind(w)===3&&g.skill[l])n+=2;if(kind(w)===4&&g.previousLoss[w])n+=2;if(kind(w)===5&&mode==='battle'&&g.resolvingOptions?.[w]?.cards.length===2)n+=2;if(kind(w)===7&&mode==='unilateral')n++;if(kind(w)===8&&g.turnChips[w]<g.turnChips[l])n+=2;if(kind(w)===12&&g.previousCalls[w]==='A')n++}if(kind(l)===1)n=Math.floor(n/2);if(allowed(l)){if(kind(l)===6&&mode==='fold')n--;if(kind(l)===10&&normal&&g.previousLoss[l])n-=2;if(kind(l)===13&&mode==='unilateral'&&g.calls[l]==='K')n--}return Math.max(0,Math.min(g.chips[l],n))}
+function projectedTransfer(w,n,mode='battle'){if(w<0)return 0;const l=1-w,kind=p=>g.skill[p]?.kind,allowed=p=>kind(1-p)!==11,normal=mode==='battle'||mode==='unilateral';let a=g.skill.findIndex(c=>c?.kind===0);if(a>=0&&normal&&allowed(a))n*=2**Math.min(30,g.streak[a]);if(normal&&allowed(w)){if(kind(w)===3&&g.skill[l])n+=2;if(kind(w)===4&&g.previousLoss[w])n+=2;if(kind(w)===5&&mode==='battle'&&g.resolvingOptions?.[w]?.cards.length===2)n+=2;if(kind(w)===7&&mode==='unilateral')n++;if(kind(w)===8&&g.turnChips[w]<g.turnChips[l])n+=2;if(kind(w)===12&&g.previousCalls[w]==='A')n++}if(kind(l)===1)n=Math.floor(n/2);if(allowed(l)){if(kind(l)===6&&mode==='fold')n--;if(kind(l)===10&&normal&&g.previousLoss[l])n-=2;if(kind(l)===13&&mode==='unilateral'&&g.calls[l]==='K')n--}return Math.max(0,Math.min(g.chips[l],n))}
 function settle(w,n,mode='battle'){if(w<0)return 0;let l=1-w;n=projectedTransfer(w,n,mode);g.tokens[w].push(...takeTokens(l,n));syncChips();if(mode!=='grace')g.winner=w;return n}
 function call(a){if(revealing||g.phase!=='call')return;
   let b=g.cpuCall;g.calls=[a,b];log('YOU '+a+' / CPU '+b);if(a==='K')g.stats.keep++;
@@ -616,7 +620,7 @@ function action(a,n=0,p=0){
     finish(msg);return;
   }
   if(a==='raise'){
-    if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;log((p?'CPU':'YOU')+' RAISE '+n)
+    if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;if(n===cap){g.allIn[p]=true;log((p?'CPU':'YOU')+' ALL IN '+n);if(prideActive(p))log('傲慢：同シンボルの数字比較を9として扱う')}else log((p?'CPU':'YOU')+' RAISE '+n)
   }else if(a==='call'){
     g.bet[p]=g.bet[q];log((p?'CPU':'YOU')+' CALL');showdown();return
   }else{
@@ -626,7 +630,7 @@ function action(a,n=0,p=0){
 }
 function showdown(){g.phase='show';g.selectedOption=0;g.message='使用カード / 特殊役を選択';render()}
 function selectOption(i){g.selectedOption=i;render()}
-function fight(i){if(revealing||g.phase!=='show')return;let a=options(g.h[0])[i],b=best(g.h[1]);if(!a||!b)return;revealCards([{p:0,cards:a.cards,used:label(a),singleFromTwo:g.h[0].length===2&&a.cards.length===1},{p:1,cards:b.cards,used:label(b),singleFromTwo:g.h[1].length===2&&b.cards.length===1}],(a.r!==undefined||b.r!==undefined)?'SPECIAL ROLE':'BATTLE',()=>resolveFight(a,b))}
+function fight(i){if(revealing||g.phase!=='show')return;let a=battleOptions(0)[i],b=battleOptions(1).sort((x,y)=>strength(y)-strength(x))[0];if(!a||!b)return;revealCards([{p:0,cards:a.cards,used:label(a),singleFromTwo:g.h[0].length===2&&a.cards.length===1},{p:1,cards:b.cards,used:label(b),singleFromTwo:g.h[1].length===2&&b.cards.length===1}],(a.r!==undefined||b.r!==undefined)?'SPECIAL ROLE':'BATTLE',()=>resolveFight(a,b))}
 function resolveFight(a,b){
   g.resolvingOptions=[a,b];let v=compare(a,b),n=Math.min(...g.bet),msg=label(a)+' VS '+label(b)+'：';
   if(Math.abs(v)===2){
@@ -701,7 +705,7 @@ function renderChoiceRow(){
   return `<div class="actions">${g.deal[0].map((_,i)=>`<button class="choice-back" onclick="choose(${i})">◇<small>選択 ${i+1}</small></button>`).join('')}</div>`;
 }
 function selectedOptionData(){
-  const opts=options(g.h[0]);
+  const opts=battleOptions(0);
   const idx=Math.max(0,Math.min(g.selectedOption??0,opts.length-1));
   const o=opts[idx];
   return {idx,o,losses:lossesFor(o)};
@@ -726,9 +730,9 @@ function soulFlow(f){
   return '<div class="chip-flow"><div class="flow-head">'+label+'</div><div class="flow-piles">'+pile(1)+'<div class="flow-track '+direction+'">'+arrow+dots+'</div>'+pile(0)+'</div><small>最終BET　CPU '+f.bet[1]+' / YOU '+f.bet[0]+'</small></div>';
 }
 function soulBar(p){let active=['choice','call','attackSkill','bet','show'].includes(g.phase),stake=active?g.bet[p]:0;return Array.from({length:g.chips[p]},(_,i)=>'<i class="'+(i>=g.chips[p]-stake?'staked':'')+'"></i>').join('')}
-function openLossGuide(index){const opts=options(g.h[0]);if(!opts.length)return;const idx=Math.max(0,Math.min(index??g.selectedOption??0,opts.length-1));const o=opts[idx];document.querySelector('.loss-modal')?.remove();const el=document.createElement('div');el.className='refsheet reference-modal loss-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true" aria-label="負けるカード"><div class="refhead"><strong>負けるカード</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><div class="loss-current"><small>確認する自分の手</small><div class="loss-choice">'+opts.map((x,i)=>'<button class="'+(idx===i?'chosen':'')+'" onclick="openLossGuide('+i+')">'+optionArt(x)+'</button>').join('')+'</div><b>'+label(o)+'</b></div><section class="loss-section"><h3>通常カード</h3><div class="loss-cards">'+visualLosses(o)+'</div></section><section class="loss-section"><h3>ペア統合カード</h3><div class="loss-cards">'+visualLosses(o,true)+'</div></section><section class="loss-section"><h3>特殊役</h3><div class="loss-roles">'+visualRoleLosses(o)+'</div></section><p class="loss-note">ALL＝全数字、↑＝表示の数字以上。カードの相性を示す一覧であり、相手の手札や出現確率を示すものではありません。</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
+function openLossGuide(index){const opts=battleOptions(0);if(!opts.length)return;const idx=Math.max(0,Math.min(index??g.selectedOption??0,opts.length-1));const o=opts[idx];document.querySelector('.loss-modal')?.remove();const el=document.createElement('div');el.className='refsheet reference-modal loss-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true" aria-label="負けるカード"><div class="refhead"><strong>負けるカード</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><div class="loss-current"><small>確認する自分の手</small><div class="loss-choice">'+opts.map((x,i)=>'<button class="'+(idx===i?'chosen':'')+'" onclick="openLossGuide('+i+')">'+optionArt(x)+'</button>').join('')+'</div><b>'+label(o)+'</b></div><section class="loss-section"><h3>通常カード</h3><div class="loss-cards">'+visualLosses(o)+'</div></section><section class="loss-section"><h3>ペア統合カード</h3><div class="loss-cards">'+visualLosses(o,true)+'</div></section><section class="loss-section"><h3>特殊役</h3><div class="loss-roles">'+visualRoleLosses(o)+'</div></section><p class="loss-note">ALL＝全数字、↑＝表示の数字以上。カードの相性を示す一覧であり、相手の手札や出現確率を示すものではありません。</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
 function renderBattlePicker(){
-  const opts=options(g.h[0]);
+  const opts=battleOptions(0);
   const {idx,o,losses}=selectedOptionData();
   return `<div class="preview">
     <div class="optionlist">${opts.map((x,i)=>`<button class="optionbtn ${i===idx?'selected':''}" onclick="selectOption(${i})">${optionArt(x)}</button>`).join('')}</div>
@@ -826,7 +830,7 @@ function render(){
     if(cap>=min)h+=`<div class="raisebox"><button class="mini" onclick="document.getElementById('raise').stepDown();refreshForecast()">−</button><input id="raise" oninput="refreshForecast()" type="number" min="${min}" max="${cap}" value="${min}"><button class="mini" onclick="document.getElementById('raise').stepUp();refreshForecast()">＋</button>${btn('RAISE',"action('raise',Number(document.getElementById('raise').value))")}${btn('ALL IN',`action('raise',${cap})`)}</div>`;
     h+='</div>';
   }
-  if(g.phase==='show') h+=betForecast()+renderBattlePicker();
+  if(g.phase==='show') h+=(prideActive(0)?'<div class="pride-note">傲慢発動：同シンボルの数字比較は9</div>':'')+betForecast()+renderBattlePicker();
   if(g.phase==='result') h+=resultDelta(g.lastFlow)+`<div class="actions">${btn('NEXT TURN →','next()',false,'primary')}</div>`;
   if(g.phase==='end') h+=`<div class="center"><h2>${g.chips.every(c=>c===0)?'DRAW':g.chips[0]?'YOU WIN':'YOU LOSE'}</h2><p>KEEP ${g.stats.keep} / BATTLE ${g.stats.battle} / FOLD ${g.stats.fold}</p><div class="actions" style="justify-content:center">${btn('再戦','start()',false,'primary')}${btn('リプレイ',"openRef('log')")}${btn('キャラ選択','openRoster()')}</div></div>`;
   h+=`<div class="actions">${btn('キャラ選択','openRoster()')}${btn('リセット',"if(confirm('対戦を最初からやり直しますか？'))start()")}</div></section>`;
