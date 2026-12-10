@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.43</small>
+    <small>固有能力プレイテスト / v0.44</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -845,6 +845,137 @@ const VASSAL_DESIGNS = [
       "自己強化のみは発動対象外、常時干渉も対象とする案",
       "特殊役・ペア成立は元数字参照、死神1も判定上9、狂乱反転・虚栄数字無効は有効という案",
       "干渉が複数のフェーズで発生した際の反応BET処理"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "touhi",
+    "name": "トウヒ",
+    "skill": "逃避",
+    "english": "ESCAPE",
+    "lord": "タイダ",
+    "faction": "怠惰",
+    "timing": "常時カウント・バトルBET",
+    "type": "非消費型",
+    "description": "このチップが手元にある間、自分がFOLDした回数をカウントする。このチップをBETしたカードバトルで勝利した時、通常獲得に加えてカウント数の2倍のチップを相手から奪う。相手のFOLDによる勝利では追加獲得は発生しない。この能力を使用したバトルの終了後、勝敗や相手のFOLDに関係なくカウントを0にリセットする。",
+    "appearance": "淡い灰紫色の髪、大きなフード、縮こまった角、袖の長い衣装、不安そうな瞳",
+    "personality": "傷つくことを恐れ、都合の悪い現実や問題から逃げる",
+    "pending": [
+      "カウントの公開・非公開は未確定",
+      "自分が能力使用ターンにFOLDした場合のカウント加算とリセットの順序、チップを失って取り戻した場合のカウント保持を要整理",
+      "2枚所持時はカウントを重複加算しない案"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "teitai",
+    "name": "テイタイ",
+    "skill": "停滞",
+    "english": "STAGNATION",
+    "lord": "タイダ",
+    "faction": "怠惰",
+    "timing": "常時・ATTACK/KEEP選択前",
+    "type": "非消費型",
+    "description": "このチップが手元にある限り、ATTACK・KEEPの選択前に、前のターンに自分が保持していたカードのシンボルを現在の手札1枚に任意でコピーできる。死神への変換および死神からの変換は不可。コピーしたシンボルも次のターン以降に引き継げる。数字は変更しない。",
+    "appearance": "未確定",
+    "personality": "変化することを嫌い、今の状態が永遠に続くことを望む",
+    "pending": [
+      "変換後のシンボルで特殊役・ペア統合判定、カードが手札を離れたら元のシンボルに戻す案",
+      "変換したことや種類を相手に公開しない案",
+      "前ターン手札が複数枚の場合のコピー元選択、初ターンはコピー元なし"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyuusoku",
+    "name": "キュウソク",
+    "skill": "休息",
+    "english": "REST",
+    "lord": "タイダ",
+    "faction": "怠惰",
+    "timing": "強制BET",
+    "type": "1枚につき1回消費",
+    "description": "このチップをBETしたターン、双方はKEEP以外の行動を選択できない。この効果によって手札を2枚保持したプレイヤーは、次のCHOICE前にどちらか1枚を選んで公開破棄する。",
+    "appearance": "淡い水色のふんわりした髪、小さな丸い角、ゆったりした白衣装、眠たげで優しい笑顔",
+    "personality": "休むことに罪悪感を持たず、疲れた者に休息を勧める",
+    "pending": [
+      "チップ不足による強制ATTACKは休息より優先するという提案は未確定",
+      "既存KEEPによる強制ATTACK、排斥・純愛・浪費等のKEEP禁止との優先順位",
+      "手札3枚など将来の拡張時の公開破棄枚数"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "sokubaku",
+    "name": "ソクバク",
+    "skill": "束縛",
+    "english": "BINDING",
+    "lord": "ショクヨク",
+    "faction": "色欲",
+    "timing": "バトルBET",
+    "type": "非消費型",
+    "description": "このチップをBETしてバトルが成立した場合、相手の使用カードのシンボルを自分の使用カードと同じにする。死神には適用しない。",
+    "appearance": "黒紫色のロングヘア、鎖を巻いた角、赤いリボン、南京錠と鎖のゴシックドレス",
+    "personality": "愛する相手を失うことを恐れ、相手の自由を奪って繋ぎ止めようとする",
+    "pending": [
+      "双方のどちらかが死神なら適用なし、特殊役には適用なし、ペア統合後のシンボルを変更する案",
+      "変換は当該バトル中のみという案",
+      "純潔・義憤・狂乱などとの優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "junai",
+    "name": "ジュンアイ",
+    "skill": "純愛",
+    "english": "TRUE LOVE",
+    "lord": "ショクヨク",
+    "faction": "色欲",
+    "timing": "相手にチップを奪われた時",
+    "type": "被奪取時発動型",
+    "description": "このチップが相手に奪われた時、次のターン相手はKEEP、ペア統合、特殊役、FOLDを行えない。死神単体の使用は可能。",
+    "appearance": "淡い桃色の長髪、小さな白い角、胸元に一輪の花、白と薄紅色のドレス",
+    "personality": "見返りを求めず一途に想い続け、自らを犠牲にしても相手を愛する",
+    "pending": [
+      "奪われたチップを取り戻して再度奪われた場合の再発動可否は未確定",
+      "同時に2枚奪われた場合の重複、休息の強制KEEP等との優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "miren",
+    "name": "ミレン",
+    "skill": "未練",
+    "english": "LINGERING ATTACHMENT",
+    "lord": "ショクヨク",
+    "faction": "色欲",
+    "timing": "強制BET・KEEP中発動不可",
+    "type": "1枚につき1回消費",
+    "description": "このチップを強制BETしたターン、自分は通常のCHOICEを行わず、双方の現在の未公開破棄領域に残っているカードを確認し、その中から好きなカード1枚を相手に公開せず手札に加える。死神を含めすべての未公開破棄カードが回収可能。KEEP中は発動不可。",
+    "appearance": "未確定",
+    "personality": "過去の思い出を大切にし、一度失ったものを忘れられない",
+    "pending": [
+      "未公開破棄カードが存在しない場合は発動不可とする案",
+      "通常CHOICE用に配られたカードを見せずに処理する方法、再シャッフルとの処理順",
+      "回収情報を相手に漏らさないUIと、勤勉の記録との整合性"
     ],
     "gender": "女の子",
     "species": "悪魔",
