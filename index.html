@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.44</small>
+    <small>固有能力プレイテスト / v0.45</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -981,6 +981,40 @@ const VASSAL_DESIGNS = [
     "species": "悪魔",
     "implementation": "design_registered_pending_battle_logic",
     "artStatus": "未制作・外見案"
+  }
+];
+// 隠しキャラクターの企画データ。通常ロスターには表示しない。解放条件・対戦処理は未実装。
+const HIDDEN_CHARACTER_DESIGNS = [
+  {
+    "id": "ningen",
+    "name": "ニンゲン",
+    "skill": "空虚",
+    "english": "VOID",
+    "faction": "無所属",
+    "gender": "女の子",
+    "species": "人間",
+    "hidden": true,
+    "selectable": false,
+    "timing": "BET TIME",
+    "type": "1枚につき1回消費",
+    "description": "この固有チップをBET TIMEで使用すると、そのバトル中の相手の固有チップ効果を無効化する。既に処理済みの効果には遡及しない。単独ATTACKには適用しない。",
+    "personality": "悪魔でも天使でもなく、空虚な無色の魂を持つ少女。他者の魂との出会いを通じて成長する。",
+    "appearance": "未確定",
+    "soulConcept": "無色の魂。対戦相手の魂によって色づいていく。",
+    "futureMode": {
+      "name": "BABEL",
+      "status": "構想段階",
+      "concept": "連続対戦を通じて特殊チップを獲得し、構成を成長させながら塔の頂上を目指すローグライク形式。ニンゲンの成長と関連づける案。"
+    },
+    "pending": [
+      "純潔など他の無効化能力との処理優先順位",
+      "無効化された相手の消費型チップの使用回数を消費するか",
+      "無色チップが対戦相手の魂で色づく具体的な条件と能力獲得方法",
+      "隠しキャラクターの解放条件と選択UI",
+      "BABELモードの詳細は未確定"
+    ],
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作"
   }
 ];
 let playerCharacter=0,opponentCharacter=1;
