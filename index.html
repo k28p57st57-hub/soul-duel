@@ -329,13 +329,28 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .gothic-nav button+button{border-left:1px solid #987c553d}.gothic-nav button svg{width:19px;height:19px;flex:none}.gothic-nav button span{white-space:nowrap}
 .gothic-nav button:active{color:#fff0cc;background:#b99b7120}
 @media(max-height:650px){.board .gothic-status{height:46px;grid-template-columns:1fr 46px 1fr}.turn-seal{width:44px;height:44px}.turn-seal:before,.turn-seal:after{top:19px}.board .message{top:50px}.controls-grid .actions button,.controls-grid .raisebox button{min-height:33px}}
+/* v0.26 tabletop soul transfer ritual */
+.tablewrap .soul-fx-layer{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.soul-fx-word{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-family:Georgia,serif;font-weight:bold;font-size:clamp(15px,4.4cqw,26px);letter-spacing:2px;color:#f4d5a2;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 10px #caa368;animation:soul-word26 1.15s both}
+.soul-fx-word.vanish{color:#ff9fbd;text-shadow:0 0 12px #e34077}
+.soul-fx-chip{position:absolute;width:clamp(20px,5.3cqw,38px);height:15px;border-radius:50%;border:1.5px solid #e0b78b;background:repeating-conic-gradient(from 12deg,#edd4a6 0deg 13deg,#7d2742 13deg 45deg);box-shadow:0 3px 0 #502232,0 4px 3px #0008;animation:soul-slide26 .65s var(--delay) both}
+.soul-fx-chip:after{content:"";position:absolute;inset:18% 20%;border-radius:50%;background:#a83256;border:1px solid #f4c69d}
+.soul-fx-chip.blue{background:repeating-conic-gradient(from 12deg,#e9d5aa 0deg 13deg,#235784 13deg 45deg);box-shadow:0 3px 0 #173451,0 4px 3px #0008}
+.soul-fx-chip.blue:after{background:#297db0;border-color:#d1e7e8}
+.soul-fx-chip.disintegrate{animation:soul-vanish26 .7s var(--delay) both}
+.soul-fx-chip.disintegrate:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,transparent 43%,#fef0d4 46%,#ff729b 49%,transparent 52%);opacity:.8}
+.soul-fx-spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb6d0;box-shadow:0 0 7px #ff548b;animation:soul-spark26 .45s var(--delay) both}
+@keyframes soul-slide26{0%{opacity:0;transform:translate(-50%,-50%)}10%{opacity:1}50%{transform:translate(calc(-50% + var(--dx)*.5),calc(-50% + var(--dy)*.5 + var(--arc)))}85%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
+@keyframes soul-vanish26{0%{opacity:0;transform:translate(-50%,-50%)}15%,40%{opacity:1;transform:translate(-50%,-50%);filter:brightness(1.6)}100%{opacity:0;transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(.15);filter:brightness(2)}}
+@keyframes soul-spark26{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+@keyframes soul-word26{0%{opacity:0;transform:translate(-50%,-40%)}20%,65%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>能力なしプレイテスト / 全画面盤面 v0.25</small>
+    <small>能力なしプレイテスト / 全画面盤面 v0.26</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -423,6 +438,7 @@ function roleDetail(r){
   return '';
 }
 function start(){
+  lastSoulSnapshot=null;pendingSoulFx=null;
   g={deck:buildDeck(),discard:[],out:[],publicDiscard:[],publicOut:[],h:[[],[]],chips:[15,15],t:0,log:[],phase:'',stats:{keep:0,battle:0,fold:0},selectedOption:null};
   next();
 }
@@ -632,16 +648,57 @@ function matchupCells(){
 }
 let lastDealState=null,lastDealTurn=-1,lastRenderPhase="";
 const UI_ASSETS={opponentPortrait:'opponent.png',fallbackPortrait:'data:image/svg+xml,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 320\"><path d=\"M21 320L29 174Q35 142 86 133L154 133Q205 142 211 174L219 320Z\" fill=\"#39233e\" stroke=\"#b49a86\" stroke-width=\"3\"/><path d=\"M91 125L85 145L120 187L155 145L149 125\" fill=\"#c7af99\" stroke=\"#251a27\" stroke-width=\"2\"/><ellipse cx=\"120\" cy=\"76\" rx=\"46\" ry=\"58\" fill=\"#d5c1a9\" stroke=\"#231822\" stroke-width=\"3\"/><path d=\"M77 144L120 195L163 144M120 195V320M52 186L59 320M188 186L181 320\" fill=\"none\" stroke=\"#a18a7c\" stroke-width=\"3\"/><path d=\"M82 55Q120 12 158 55\" stroke=\"#39233e\" stroke-width=\"5\" fill=\"none\"/></svg>")};
+let lastSoulSnapshot=null,pendingSoulFx=null;
+function soulSnapshot(){return {state:g,t:g.t,phase:g.phase,chips:[...g.chips],bet:[...g.bet],message:g.message}}
+function planSoulFx(old,n){
+ const active=x=>['choice','call','bet','show'].includes(x.phase),out=[];
+ const add=(p,from,to,count,word)=>{if(count>0)out.push({p,from,to,count,word})};
+ if(!active(n)){
+   if(!old||old.state!==n.state||!active(old))return out;
+   const delta=n.chips.map((c,p)=>c-old.chips[p]);
+   if(delta[0]+delta[1]<0){for(let p=0;p<2;p++)add(p,'bet','vanish',-delta[p],'VANISH');return out}
+   for(let p=0;p<2;p++){
+     const lost=Math.max(0,-delta[p]),stake=old.bet[p];
+     add(p,'bet','reserve'+p,Math.max(0,stake-lost),delta.every(x=>x===0)?'SOUL RETURN':'');
+     add(p,'bet','reserve'+(1-p),Math.min(stake,lost),'SOUL TRANSFER');
+     add(p,'reserve'+p,'reserve'+(1-p),Math.max(0,lost-stake),'SOUL TRANSFER');
+   }
+   return out;
+ }
+ for(let p=0;p<2;p++){const prior=old&&old.state===n.state&&old.t===n.t&&active(old)?old.bet[p]:0;add(p,'reserve'+p,'bet',n.bet[p]-prior,prior?'RAISE':'BET')}
+ return out;
+}
+function playPendingSoulFx(){const fx=pendingSoulFx;pendingSoulFx=null;if(fx&&fx.state===g)animateSoulFx(fx.movements)}
+function animateSoulFx(moves){
+ const root=document.querySelector('.tablewrap');if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=document.createElement('div');layer.className='soul-fx-layer';layer.setAttribute('aria-hidden','true');root.appendChild(layer);
+ const rr=root.getBoundingClientRect(),w=rr.width,h=rr.height;
+ const anchor=(key,p)=>{let el=key==='bet'?root.querySelector('.table-bet '+(p?'.redside':'.blueside')):key.startsWith('reserve')?root.querySelector(key==='reserve0'?'.you-reserve':'.cpu-reserve'):null;
+ if(el){let r=el.getBoundingClientRect();return [r.left+r.width/2-rr.left,r.top+r.height/2-rr.top]}
+ return [w*(p?.45:.55),h*.5515]};
+ const word=moves.some(m=>m.word==='VANISH')?'VANISH':moves.some(m=>m.word==='SOUL TRANSFER')?'SOUL TRANSFER':moves.some(m=>m.word==='SOUL RETURN')?'SOUL RETURN':moves.some(m=>m.word==='RAISE')?'RAISE':'BET';
+ const title=document.createElement('div');title.className='soul-fx-word '+(word==='VANISH'?'vanish':'');title.textContent=word;layer.appendChild(title);
+ let max=0;
+ for(const m of moves){const from=anchor(m.from,m.p),to=anchor(m.to,m.p),count=Math.min(6,m.count);
+ for(let i=0;i<count;i++){const chip=document.createElement('span');chip.className='soul-fx-chip '+(m.p?'red':'blue')+(m.to==='vanish'?' disintegrate':'');const delay=i*75;max=Math.max(max,delay+720);
+ const dx=to[0]-from[0],dy=to[1]-from[1];
+ chip.style.cssText='left:'+from[0]+'px;top:'+from[1]+'px;--dx:'+dx+'px;--dy:'+dy+'px;--arc:'+(-Math.min(36,Math.abs(dx)*.12+8))+'px;--delay:'+delay+'ms;--burst-x:'+((i%2?1:-1)*(14+i*5))+'px;--burst-y:'+(-15-i*4)+'px';
+ layer.appendChild(chip);
+ if(m.to==='vanish'){for(let j=0;j<3;j++){const spark=document.createElement('i');spark.className='soul-fx-spark';spark.style.cssText='left:'+from[0]+'px;top:'+from[1]+'px;--dx:'+Math.cos((i*3+j)*2.4)*35+'px;--dy:'+Math.sin((i*3+j)*2.4)*35+'px;--delay:'+(delay+270)+'ms';layer.appendChild(spark)}}
+ }}
+ setTimeout(()=>layer.remove(),Math.max(max,1150)+100);
+}
 function romanTurn(n){let out='';for(const [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){out+=t;n-=v}return out||'I'}
 function gothicNav(){const icons={public:'<rect x="5" y="3" width="12" height="16" rx="1"/><path d="M8 21H20V7M8 11l3-4 3 4-3 4z"/>',match:'<path d="M12 3v17M5 21h14M3 7h18M5 7l-4 8h8zm14 0-4 8h8z"/>',roles:'<path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2z"/><circle cx="12" cy="12" r="3"/>',log:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1zm0 0v16M5 8h4M5 12h4M15 8h4M15 12h4"/>'};return '<nav class="refnav gothic-nav">'+[['public','公開済み'],['match','相性表'],['roles','特殊役'],['log','履歴']].map(([k,t])=>'<button onclick="openRef(\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">'+icons[k]+'</svg><span>'+t+'</span></button>').join('')+'</nav>'}
 function render(){
+  const oldFx=lastSoulSnapshot; const newFx=soulSnapshot(); const movements=planSoulFx(oldFx,newFx); lastSoulSnapshot=newFx;
   let h=`<section class="panel board"><div class="statusbar gothic-status"><div class="phase-plaque"><small>PHASE</small><strong>${phaseLabel()}</strong></div><div class="turn-seal" aria-label="ターン ${g.t}"><small>TURN</small><strong>${romanTurn(g.t)}</strong></div><div class="deck-plaque"><small>DECK</small><strong>${g.deck.length} / 64</strong></div></div><div class="message">${g.message}</div><div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="opponent-figure"><img id="opponentPortrait" src="${UI_ASSETS.opponentPortrait}" alt="対戦相手" onerror="this.onerror=null;this.src=UI_ASSETS.fallbackPortrait"></div><div class="table-art" aria-hidden="true"></div>${reserveChips(0)}${reserveChips(1)}<div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
     <div class="player-side"><div class="sidehead"><span>OPPONENT${g.phase==='choice'&&g.h[1].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[1]}</span> 赤チップ</span></div><div class="soulbar red">${soulBar(1)}</div><div class="op-area">${renderOpponentArea()}</div><div class="hand-meta"><span class="tag">手札 ${g.h[1].length}枚</span>${g.forced[1]?'<span class="tag">ATTACK必須</span>':''}</div></div>
     ${renderTableBet()}
     <div class="player-side"><div class="sidehead"><span>PLAYER${g.phase==='choice'&&g.h[0].length?' / KEEP 1':''}</span><span class="soulnum"><span class="num">${g.chips[0]}</span> 青チップ</span></div><div class="soulbar blue">${soulBar(0)}</div><div class="you-area">${renderPlayerArea()}</div><div class="hand-meta"><span class="tag">自分の手札 ${g.h[0].length}枚</span>${g.forced[0]?'<span class="tag">ATTACK必須</span>':''}</div></div>
   </div></section>`;
 
-  h+=`<section class="panel controls-grid">`;if(g.lastFlow&&['result','end'].includes(g.phase))h+=soulFlow(g.lastFlow);
+  h+=`<section class="panel controls-grid">`;
   if(g.phase==='choice') h+=`<div class="choice-controls"><div class="phasehint">カードを1枚選択</div><div class="actions">${[0,1,2].map(i=>btn('CHOICE '+(i+1),'choose('+i+')')).join('')}</div></div>`;
   if(g.phase==='call') h+=`<div><div class="phasehint">ATTACKで勝負、KEEPで手札を温存。KEEPした次ターンはATTACK必須。</div><div class="actions">${btn('ATTACK',"call('A')",false,'attack')}${btn('KEEP',"call('K')",g.forced[0],'keep')}</div></div>`;
   if(g.phase==='bet'){
@@ -658,6 +715,7 @@ function render(){
   h+=gothicNav();
   document.getElementById('app').innerHTML=h;
   if(g.phase==='choice'&&(lastDealState!==g||lastDealTurn!==g.t)){lastDealState=g;lastDealTurn=g.t;document.querySelector('.tablewrap')?.classList.add('deal-motion')}if(g.phase==='call'&&lastRenderPhase==='choice')document.querySelector('.tablewrap')?.classList.add('land-motion');lastRenderPhase=g.phase;
+  if(movements.length){if(revealing)pendingSoulFx={state:g,movements};else animateSoulFx(movements)}
 }
 function pairGuide(){return '<section class="pair-guide"><h3>ペア統合</h3><p>死神以外の同じ数字2枚。異なるシンボルでも成立。数字を合計（最大9）し、構成シンボルのどちらかを選択して通常カードとして勝負する。</p><div class="pair-example">'+cardHtml({s:0,n:3},true)+'<b>＋</b>'+cardHtml({s:1,n:3},true)+'<b>→</b>'+cardHtml({s:0,n:6},true)+'<small>または</small>'+cardHtml({s:1,n:6},true)+'</div><p>例：太陽5＋月5なら太陽9または月9。死神同士は通常ペア不可。</p></section>'}
 function openRef(type){
@@ -677,7 +735,7 @@ function revealCards(groups,title,resolve){
   const side=x=>`<div class="reveal-side ${x.p?'cpu':'you'}"><label>${x.p?'CPU':'YOU'}</label><div class="reveal-cards">${x.cards.map(c=>`<div class="flipcard ${x.singleFromTwo?'active-reveal-card':''}"><div class="flipinner"><div class="flipface flipback" aria-label="裏向きカード"></div><div class="flipface flipfront">${cardHtml(c)}</div></div></div>`).join('')}</div><div class="used-label"></div></div>`;
   el.innerHTML=`<div class="reveal-stage"><div class="reveal-title">${title}</div><div class="reveal-row">${groups.map(side).join('<div class="reveal-vs">VS</div>')}</div><div class="reveal-result" aria-live="polite"></div><button class="reveal-next primary">閉じる / 結果へ</button></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
-  setTimeout(()=>{if(g!==state){el.remove();revealing=false;document.body.style.overflow='';return}resolve();const result=el.querySelector('.reveal-result');result.innerHTML='<div class="result-message"></div>'+soulFlow(g.lastFlow);result.querySelector('.result-message').textContent=g.message;el.querySelectorAll('.used-label').forEach((n,i)=>n.textContent=groups[i].used||'');result.classList.add('visible');const btn=el.querySelector('.reveal-next');btn.classList.add('visible');btn.onclick=()=>{el.remove();revealing=false;document.body.style.overflow=''}},1550);
+  setTimeout(()=>{if(g!==state){el.remove();revealing=false;document.body.style.overflow='';return}resolve();const result=el.querySelector('.reveal-result');result.innerHTML='<div class="result-message"></div>';result.querySelector('.result-message').textContent=g.message;el.querySelectorAll('.used-label').forEach((n,i)=>n.textContent=groups[i].used||'');result.classList.add('visible');const btn=el.querySelector('.reveal-next');btn.classList.add('visible');btn.onclick=()=>{el.remove();revealing=false;document.body.style.overflow='';playPendingSoulFx()}},1550);
 }
 start();
 </script>
