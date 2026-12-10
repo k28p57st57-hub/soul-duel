@@ -345,13 +345,14 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 @keyframes soul-spark26{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 @keyframes soul-word26{0%{opacity:0;transform:translate(-50%,-40%)}20%,65%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 .special-token{display:inline-flex;width:clamp(24px,6cqw,43px);aspect-ratio:1;align-items:center;justify-content:center;filter:drop-shadow(0 2px 2px #0009)}.special-token img{width:100%;height:100%;object-fit:contain}.character-label{position:absolute;z-index:5;color:#f5d8ad;background:#211724de;border:1px solid #b99a6e;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:bold;pointer-events:none}.opponent-label{top:24%;left:4%}.player-label{bottom:5%;left:3%;display:flex;align-items:center;gap:3px}.player-label img{height:48px;width:32px;object-fit:contain}.opponent-figure{height:40%}
+.soul-disc.special-disc{background:none;border:0;box-shadow:none;overflow:visible}.soul-disc.special-disc:after{display:none}.special-disc img{display:block;width:100%;height:100%;object-fit:fill}.special-disc.dormant img{border-radius:50%;clip-path:ellipse(46% 48% at 50% 50%);filter:brightness(.7)}.special-disc.live img{filter:drop-shadow(0 1px 1px #0008)}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.27</small>
+    <small>固有能力プレイテスト / v0.28</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -438,7 +439,7 @@ function roleDetail(r){
   }
   return '';
 }
-const CHARACTERS=[{name:'ゴウヨク',skill:'強欲',portrait:'ゴウヨク_通常.PNG'},{name:'セッセイ',skill:'節制',portrait:'セッセイ_通常.PNG'}];
+const CHARACTERS=[{name:'ゴウヨク',skill:'強欲',portrait:'greed_transparent.png',chip:'IMG_7254.png',front:'IMG_7253.png'},{name:'セッセイ',skill:'節制',portrait:'temperance_transparent.png',chip:'IMG_7256.png',front:'IMG_7257.png'}];
 let playerCharacter=0;
 function selectCharacter(i){playerCharacter=i;start()}
 function freshTokens(p){return Array.from({length:15},(_,i)=>({kind:i<2?(p===0?playerCharacter:1-playerCharacter):-1,owner:p,spent:false}))}
@@ -577,7 +578,8 @@ function cardHtml(c,mini=false){return cardArt(c.s,c.n,mini?'mini-card':'card')}
 function backCardHtml(txt='?'){return `<span class="op-back" aria-label="裏向きカード"></span>`}
 function slotHtml(txt){return `<span class="slot"><small>${txt}</small></span>`}
 function chipSquares(n,cls){return chipStacks(n,cls)}
-function tokenStacks(tokens,p){let normal=tokens.filter(c=>c.kind<0).length;return chipStacks(normal,p?'red':'blue')+tokens.filter(c=>c.kind>=0).map(c=>{let title=CHARACTERS[c.kind].skill+' '+(usable(c,p)?'使用可能':'使用不可能');return '<span class="special-token" title="'+title+'"><img alt="'+title+'" src="'+CHARACTERS[c.kind].skill+'_'+(usable(c,p)?'使用可能':'使用不可能')+'.PNG"></span>'}).join('')}
+function tokenArt(c,p){const ch=CHARACTERS[c.kind];return usable(c,p)?ch.chip:ch.skill+'_使用不可能.PNG'}
+function tokenStacks(tokens,p){let stacks=[];for(let i=0;i<tokens.length;i+=5){let group=tokens.slice(i,i+5);stacks.push('<span class="soul-stack" style="--count:'+group.length+'">'+group.map((c,j)=>{if(c.kind<0)return '<i class="soul-disc '+(p?'red':'blue')+'" style="--level:'+j+'"></i>';let live=usable(c,p),title=CHARACTERS[c.kind].skill+' '+(live?'使用可能':'使用不可能');return '<i class="soul-disc special-disc '+(live?'live':'dormant')+'" style="--level:'+j+'" title="'+title+'"><img alt="'+title+'" src="'+tokenArt(c,p)+'"></i>'}).join('')+'</span>')}return stacks.join('')}
 function chipStacks(n,cls){
  n=Math.max(0,Math.floor(n));let stacks=[];
  for(let i=0;i<n;i+=5){const count=Math.min(5,n-i);stacks.push('<span class="soul-stack" style="--count:'+count+'">'+Array.from({length:count},(_,j)=>'<i class="soul-disc '+cls+'" style="--level:'+j+'"></i>').join('')+'</span>')}
