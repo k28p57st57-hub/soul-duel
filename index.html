@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.41</small>
+    <small>固有能力プレイテスト / v0.42</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -522,6 +522,146 @@ Object.assign(CHARACTERS[0],{faction:'悪魔',palette:'赤・金',appearance:'�
 Object.assign(CHARACTERS[1],{faction:'天使',palette:'クリーム・金',appearance:'淡い黄色のボブ、白い翼、光輪、控えめなドレス',personality:'欲望を抑えることを美徳とし、自分の喜びすら許せない。',timing:'強制',sigil:'✧',color:'#e5d4a1'});
 CHARACTERS.push(...[{"name":"ゴウマン","skill":"傲慢","faction":"悪魔","palette":"紫・白金","appearance":"白銀の縦ロール、王冠風の角、紫の軍装ドレス","personality":"礼儀正しく尊大。敗北は自分の存在価値を否定するものだと思う。","timing":"任意","description":"傲慢をBETし、自分からALL IN（上限までRAISE）した場合、同シンボルの通常カード同士の数字比較で自分の数字を9として扱う。死神・特殊役・異シンボルとの相性は元のカードのまま。","sigil":"♛","color":"#b18ae0","prototype":true},{"name":"シット","skill":"嫉妬","faction":"悪魔","palette":"緑・黒","appearance":"片目を隠す緑髪、左右非対称の角、鏡の装飾","personality":"相手の長所を褒めながら、そのすべてを欲しがる。","timing":"任意","description":"相手が固有チップを賭けている通常勝負で勝利すると、獲得＋2。","sigil":"◇","color":"#7acb93","prototype":true},{"name":"フンヌ","skill":"憤怒","faction":"悪魔","palette":"朱・鉄","appearance":"短い赤橙髪、欠けた角、鉄の手甲","personality":"短気だが弱者への侮辱を許さない。負けるほど冷静さを失う。","timing":"任意","description":"前ターンにチップを失っていれば、通常勝利時に獲得＋2。","sigil":"✦","color":"#ed835a","prototype":true},{"name":"ボウショク","skill":"暴食","faction":"悪魔","palette":"琥珀・茶","appearance":"丸い角、蜂蜜色の髪、大きなリボンと菓子風装飾","personality":"無邪気に何でも味わいたがり、満足することを知らない。","timing":"バトル","description":"ペア統合または特殊役で通常勝利すると、獲得＋2。","sigil":"♨","color":"#dbad61","prototype":true},{"name":"タイダ","skill":"怠惰","faction":"悪魔","palette":"紺・灰","appearance":"長い眠たげな青灰髪、垂れた角、ゆったりした寝間着風衣装","personality":"天才肌だが努力を嫌い、決断を後回しにする。","timing":"バトル","description":"自分がFOLDしたとき、損失−1（最低0）。","sigil":"☾","color":"#8798c7","prototype":true},{"name":"ショクヨク","skill":"色欲","faction":"悪魔","palette":"桃・深紅","appearance":"桃色の巻き髪、ハート形の角、舞踏会風の衣装","personality":"誰かに愛されたい気持ちが強く、相手の関心を独占したがる。","timing":"強制","description":"一方的ATTACKで勝利すると、獲得＋1。","sigil":"♡","color":"#e68fb2","prototype":true},{"name":"ケンソン","skill":"謙遜","faction":"天使","palette":"銀・水色","appearance":"短い銀髪、小さな光輪、控えめな水色の礼服","personality":"自分を低く評価しすぎるが、追い詰められると驚くほど強い。","timing":"任意","description":"自分の総数が相手より少ない状態で通常勝利すると、獲得＋2。","sigil":"▽","color":"#9ed2e6","prototype":true},{"name":"ジアイ","skill":"慈愛","faction":"天使","palette":"緑・白","appearance":"柔らかな若草色の長髪、丸い羽根、白いケープ","personality":"誰も見捨てられず、敵の苦しみにも心を痛める。","timing":"強制","description":"双方KEEPなら、次ターンの自分の配札の先頭1枚を表向きで確認できる。","sigil":"♥","color":"#a3d9b0","prototype":true},{"name":"ニンタイ","skill":"忍耐","faction":"天使","palette":"青・銀","appearance":"編み込んだ青髪、鎖模様の光輪、長いコート","personality":"どんな苦痛にも笑顔で耐えるが、限界を他人に伝えられない。","timing":"任意","description":"前ターンにチップを失っていれば、通常敗北時に損失−2（最低0）。","sigil":"⌛","color":"#83aee8","prototype":true},{"name":"ジュンケツ","skill":"純潔","faction":"天使","palette":"白・水晶","appearance":"白髪のストレート、透明な光輪、結晶の羽根","personality":"潔癖で誠実。曖昧さや矛盾を受け入れるのが苦手。","timing":"任意","description":"相手の強欲による倍率と通常移動枚数の加減効果を無効化する。節制は対象外。","sigil":"✧","color":"#e0e3f3","prototype":true},{"name":"キンベン","skill":"勤勉","faction":"天使","palette":"金・白","appearance":"金髪のポニーテール、歯車の光輪、作業服風の礼装","personality":"完璧主義で休むことに罪悪感を抱く。","timing":"任意","description":"前ターンも自分がATTACKしていた場合、通常勝利時に獲得＋1。","sigil":"⚙","color":"#e7c46b","prototype":true},{"name":"シンセツ","skill":"親切","faction":"天使","palette":"藤・桃","appearance":"淡い藤色のボブ、花の光輪、柔らかな丸い羽根","personality":"世話好きで、拒絶されても相手のためと思って行動する。","timing":"強制","description":"強制ATTACKではないターンにKEEPして敗北した場合、損失−1。","sigil":"✿","color":"#c7a6e4","prototype":true}]);
 for(const [k,[timing,description]] of Object.entries({"3":["常時","総所持チップ差1枚につき同シンボルの数字比較＋1、最大9。死神・特殊役は元の数字。"],"4":["強制","直前のカードバトル敗北後、相手の裏向きCHOICEから2枚を公開除外。"],"5":["バトル","RAISEすると相手は2倍を強制BET（所持上限）。追加BETなしでCALL。BET時消費。"],"6":["任意","強制BET：KEEP中の相手の追加CHOICE禁止。バトルBET：相手のFOLD禁止。"],"7":["コール","相手のコールを確認してから自分のコールを選択。消費型。"],"8":["バトル","カードバトル勝利時の獲得半減、次ターン表向き4枚から選択。"],"9":["バトル","未使用所持中は双方強制BET半減（切り上げ）。BETしたカードバトルで敗北すると軽減分を相手から受け取る。BET時消費。"],"10":["常時","所持チップが忍耐のみで一方的ATTACK成功またはカードバトル勝利すると特殊勝利。"],"11":["任意","所持中は相手チップの自分への干渉無効、自分は特殊役禁止。BET時は双方特殊役禁止、通常シンボル相性無効。"],"12":["常時","双方の非公開破棄を自分だけ確認。取得済み情報は履歴に残る。"],"13":["強制","双方ATTACK時に先行しCALL/RAISEと使用カードを公開。相手はCALL/FOLDのみ。CALLされたら次回バトルは相手が先行公開。"]}))Object.assign(CHARACTERS[k],{timing,description});
+// 眷属の確定企画データ。対戦処理を実装するまで選択可能なCHARACTERSには追加しない。
+const VASSAL_DESIGNS = [
+  {
+    "id": "kiga",
+    "name": "キガ",
+    "skill": "飢餓",
+    "english": "HUNGER",
+    "lord": "ボウショク",
+    "faction": "暴食",
+    "timing": "BET TIME",
+    "type": "消滅型",
+    "description": "このチップを消滅させ、自分がKEEPしていたカードを1枚除外して発動。このバトルで勝利または相手がFOLDした場合、実際に獲得したチップと同数の相手の手持ちチップを消滅させる。敗北した場合、実際に失ったチップと同数の自分の手持ちチップを消滅させる。",
+    "appearance": "華奢な体格、ぼさぼさの灰褐色の髪、欠けた角、目の下のクマ、大きな服",
+    "personality": "満たされたことがなく、自分の魂すら食らう",
+    "pending": [
+      "自分のFOLDも敗北扱いとする案",
+      "引き分けは追加効果なし、発動代償は戻らない案",
+      "消滅対象の選択順とBET上限の再計算"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "henshoku",
+    "name": "ヘンショク",
+    "skill": "偏食",
+    "english": "PICKINESS",
+    "lord": "ボウショク",
+    "faction": "暴食",
+    "timing": "バトルBET",
+    "type": "非消費型（提案）",
+    "description": "このチップをBETしてバトルになった場合、シンボルを1つ宣言する。相手がそのシンボルなら必ず勝利、それ以外なら必ず敗北する。",
+    "appearance": "黒とクリーム色のツートンヘア、小さな角、フリル付きの黒いドレス",
+    "personality": "好物にのみ異常な執着を示す",
+    "pending": [
+      "宣言は伏せてカードと同時公開する案",
+      "太陽・月・星・死神を宣言可能とする案",
+      "特殊役は通常判定、ペア統合は統合後のシンボル参照という案",
+      "死神の強制敗北と優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "bishoku",
+    "name": "ビショク",
+    "skill": "美食",
+    "english": "GOURMET",
+    "lord": "ボウショク",
+    "faction": "暴食",
+    "timing": "常時",
+    "type": "各効果1ゲーム1回",
+    "description": "所持中、カードバトルで太陽で勝利すると追加で1チップ奪う。月で勝利すると相手は次ターン必ずKEEP。星で勝利すると相手チップ1枚消滅。各効果は1回のみ。3種すべてで勝利した後、次回CHOICEで3枚から2枚取得。達成するまでは死神使用不可、達成すると死神使用制限解除。",
+    "appearance": "ワインレッドの長髪、優雅な角、黒と深紅の上品なドレス",
+    "personality": "食を喜びや芸術と捉え、質を追求する",
+    "pending": [
+      "固有チップ2枚でも各効果1ゲーム1回で重複しない案",
+      "既存強制ATTACKと月の強制KEEPが衝突した場合は強制ATTACK優先案",
+      "死神しか手札にない場合の処理",
+      "一方的ATTACKは対象外、特殊役・ペア統合の判定",
+      "2枚取得後は強制ATTACK案"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "dokusen",
+    "name": "ドクセン",
+    "skill": "独占",
+    "english": "MONOPOLY",
+    "lord": "ゴウヨク",
+    "faction": "強欲",
+    "timing": "BETしたターンのバトル",
+    "type": "非消費型（提案）",
+    "description": "このチップをBETしているターンのバトルでは、自分が使用したカードと同じシンボルに必ず勝ち、相性に関係なく自分が使用したカードと同じ数字にも必ず勝利する。",
+    "appearance": "深紅の長髪、鍵を思わせる角、黒と金のドレス、鍵と鎖の装飾",
+    "personality": "自分のものに他者が触れることを嫌う",
+    "pending": [
+      "BET TIME限定案",
+      "死神・特殊役は通常相性優先案",
+      "ペア統合後の数値とシンボル参照案",
+      "偏食・純潔などと判定が衝突した場合の優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "rinshoku",
+    "name": "リンショク",
+    "skill": "吝嗇",
+    "english": "MISERLINESS",
+    "lord": "ゴウヨク",
+    "faction": "強欲",
+    "timing": "強制BET",
+    "type": "1枚につき1回消費",
+    "description": "このチップを強制BETした時、公開済みの除外または破棄カードから1枚を選び、相手に公開せず手札に加える。非公開の破棄カードと死神は回収不可。KEEP中も発動可能。通常CHOICEも行い、発動時は最大手札3枚。任意の2枚でペア統合・特殊役を成立させられる。",
+    "appearance": "くすんだ金髪、内側に曲がった角、継ぎはぎの古いドレス",
+    "personality": "財産を失いたくなく、捨てられたものすら惜しむ",
+    "pending": [
+      "手札2枚以上の場合の強制ATTACK",
+      "回収カードを公開領域から移動した際に相手へ種類を漏らさないUI",
+      "公開済みカードだけを対象とし、勤勉で個別に知った非公開破棄は不可"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "rouhi",
+    "name": "ロウヒ",
+    "skill": "浪費",
+    "english": "EXTRAVAGANCE",
+    "lord": "ゴウヨク",
+    "faction": "強欲",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "このチップが手元にある時、自分がRAISEした追加枚数1枚につき、このターン自分が公開するカード1枚の数字を+1してもよい（最大9）。この効果を使用したバトルで勝利した次のターンはKEEP不可、バトルでFOLD不可。",
+    "appearance": "未確定",
+    "personality": "財産を使う瞬間に喜びを感じ、吝嗇と対照的",
+    "pending": [
+      "強制BET・CALLを除きRAISEの上乗せ分を累積する案",
+      "固有チップ2枚で重複しない案",
+      "死神への補正なし、補正による新規ペア・特殊役成立なしという案",
+      "数字補正の任意選択UI"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  }
+];
 let playerCharacter=0,opponentCharacter=1;
 function heldSkill(p,k){return g.tokens[p].some(c=>c.kind===k&&usable(c,p))}
 function pure(p){return heldSkill(p,11)}
@@ -539,7 +679,7 @@ function responseBest(p,o){return battleOptions(p).sort((a,b)=>compare(b,o)-comp
 function timingOK(k,phase){const t=CHARACTERS[k]?.timing;return phase==='skill'?['任意','強制'].includes(t):phase==='attackSkill'?['任意','バトル'].includes(t):phase==='call'&&t==='コール'}
 function skillForPhase(p,phase){return g.tokens[p].find(c=>usable(c,p)&&timingOK(c.kind,phase)&&(c.kind!==4||g.lastBattleLoser===p)&&(c.kind!==13||g.kindnessDebt===null)&&(c.kind!==6||phase!=='skill'||g.h[1-p].length>0))}
 function chipFace(k,angled=false){const ch=CHARACTERS[k];return ch.front?'<img draggable="false" src="'+(angled?ch.chip:ch.front)+'" alt="">':'<span class="proto-sigil" style="--sigil-color:'+ch.color+'">'+ch.sigil+'</span>'}
-function openRoster(){const el=document.createElement('div');el.className='refsheet reference-modal roster-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>キャラクター選択</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><p>新キャラクターは能力試作版。画像は仮紋章です。</p><label>PLAYER <select id="rosterPlayer">'+CHARACTERS.map((c,i)=>'<option value="'+i+'" '+(i===playerCharacter?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label><label>CPU <select id="rosterCpu">'+CHARACTERS.map((c,i)=>'<option value="'+i+'" '+(i===opponentCharacter?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label><button class="primary" onclick="beginRoster()">この組み合わせで対戦</button><div class="roster-grid">'+CHARACTERS.map((c,i)=>'<details><summary>'+chipFace(i)+'<b>'+c.name+'</b> '+c.skill+' / '+c.timing+'</summary><p>'+c.faction+'・'+c.palette+'</p><p>外見：'+c.appearance+'</p><p>性格：'+c.personality+'</p><p>能力：'+skillDescription(i)+'</p></details>').join('')+'</div></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
+function openRoster(){const el=document.createElement('div');el.className='refsheet reference-modal roster-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>キャラクター選択</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><p>新キャラクターは能力試作版。画像は仮紋章です。</p><label>PLAYER <select id="rosterPlayer">'+CHARACTERS.map((c,i)=>'<option value="'+i+'" '+(i===playerCharacter?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label><label>CPU <select id="rosterCpu">'+CHARACTERS.map((c,i)=>'<option value="'+i+'" '+(i===opponentCharacter?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label><button class="primary" onclick="beginRoster()">この組み合わせで対戦</button><div class="roster-grid">'+CHARACTERS.map((c,i)=>'<details><summary>'+chipFace(i)+'<b>'+c.name+'</b> '+c.skill+' / '+c.timing+'</summary><p>'+c.faction+'・'+c.palette+'</p><p>外見：'+c.appearance+'</p><p>性格：'+c.personality+'</p><p>能力：'+skillDescription(i)+'</p></details>').join('')+'</div><h3>眷属・開発中（対戦未実装）</h3><div class="roster-grid">'+VASSAL_DESIGNS.map(c=>'<details><summary><b>'+c.name+'</b> '+c.skill+' / '+c.lord+'の眷属</summary><p>'+c.timing+' / '+c.type+'</p><p>'+c.description+'</p><p>外見案：'+c.appearance+'</p><p>性格案：'+c.personality+'</p><p>調整・実装待ち：'+c.pending.join('／')+'</p></details>').join('')+'</div></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
 function beginRoster(){const p=+document.getElementById('rosterPlayer').value,q=+document.getElementById('rosterCpu').value;if(p===q){alert('異なるキャラクターを選択してください');return}if(!confirm('この組み合わせで対戦を開始しますか？'))return;playerCharacter=p;opponentCharacter=q;document.querySelector('.roster-modal')?.remove();start()}
 function selectCharacter(i){playerCharacter=i;opponentCharacter=i===0?1:0;start()}
 function freshTokens(p){return Array.from({length:15},(_,i)=>({kind:i<2?(p===0?playerCharacter:opponentCharacter):-1,owner:p,spent:false}))}
