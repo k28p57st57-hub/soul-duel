@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.42</small>
+    <small>固有能力プレイテスト / v0.43</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -655,6 +655,196 @@ const VASSAL_DESIGNS = [
       "固有チップ2枚で重複しない案",
       "死神への補正なし、補正による新規ペア・特殊役成立なしという案",
       "数字補正の任意選択UI"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyoei",
+    "name": "キョエイ",
+    "skill": "虚栄",
+    "english": "VANITY",
+    "lord": "ゴウマン",
+    "faction": "傲慢",
+    "timing": "BET TIME",
+    "type": "非消費型",
+    "description": "このチップをBETした時、数字1～9を一つ公開宣言。相手は直ちにFOLDまたは続行を選択できる。続行後のカードバトルで自分の使用カードの数字が宣言と異なれば通常のバトル敗北。一致した場合は通常カードの数字の優劣を無効化し、同シンボル同士は引き分け、異シンボルは通常の相性で判定する。死神・特殊役の固有相性は維持。FOLD時は通常通り手札公開。",
+    "appearance": "豪華な衣装と宝石で着飾る少女",
+    "personality": "実力以上に強く見られたい、弱さを知られることを恐れる",
+    "pending": [
+      "親切の先行公開・FOLD禁止との優先順位",
+      "特殊役に数字がない場合の宣言照合、ペア統合後の数字・補正値の参照順"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "keibetsu",
+    "name": "ケイベツ",
+    "skill": "軽蔑",
+    "english": "CONTEMPT",
+    "lord": "ゴウマン",
+    "faction": "傲慢",
+    "timing": "BETしたターンのバトル",
+    "type": "1枚につき1回",
+    "description": "このチップをBETしたターンのカードバトル成立時、自分の使用カードの数字が相手より大きければ、勝敗に関係なく数字の差分だけ相手の手持ちチップから奪う。死神にも適用する。FOLDは対象外。",
+    "appearance": "濃紺のストレートヘア、細い角、冷たい半目、黒銀のドレス",
+    "personality": "弱者を見下し、勝敗とは別に数字で格付けする",
+    "pending": [
+      "BET外の手持ちを上限とする案",
+      "消費タイミング、通常決済との順序、死神の強制敗北と数字を持たない特殊役の処理"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyouji",
+    "name": "キョウジ",
+    "skill": "矜持",
+    "english": "CONVICTION",
+    "lord": "ゴウマン",
+    "faction": "傲慢",
+    "timing": "常時・開始時シンボル設定",
+    "type": "常時型・チップごとに永久喪失",
+    "description": "ゲーム開始時にシンボルを1つ非公開設定。設定シンボルで単独ATTACK成功またはカードバトル勝利時、通常獲得に追加獲得値を加算する。初期値2枚、適用のたび次回追加獲得値+1（2→3→4…）。別シンボルで勝利した場合は追加獲得なし、追加獲得値-1。倍率ではない。FOLD勝利・敗北で増減しない。チップは相手に一度渡るとそのチップの効果を永久喪失、もう1枚が有効なら追加獲得値は維持。",
+    "appearance": "白銀の長いポニーテール、真っすぐな黒角、白黒の騎士衣装",
+    "personality": "自分が誇れる自分であり続け、信念を貫く",
+    "pending": [
+      "追加獲得値の下限0、上限なし、2枚でも非重複という案",
+      "死神を設定可能とする案",
+      "ペア統合後シンボル参照、特殊役勝利は別シンボル扱い案"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "senbou",
+    "name": "センボウ",
+    "skill": "羨望",
+    "english": "ENVY",
+    "lord": "シット",
+    "faction": "嫉妬",
+    "timing": "強制BET・双方ATTACK成立時",
+    "type": "1枚につき1回",
+    "description": "このチップを強制BETしたターンにバトルが成立した時、BET TIME前に双方の手札を1枚ずつ交換する。自分がKEEPして手札2枚なら渡すカードを自分で選ぶ。相手がKEEPして手札2枚なら相手のカードを見ずに1枚選ぶ。交換は強制。単独ATTACK・双方KEEPでは発動しない。",
+    "appearance": "未確定",
+    "personality": "他人が持つからこそ欲しくなり、手に入れると興味を失う",
+    "pending": [
+      "バトル不成立時に使用回数を消費するか",
+      "3枚手札など将来の拡張との処理"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "haiseki",
+    "name": "ハイセキ",
+    "skill": "排斥",
+    "english": "EXCLUSION",
+    "lord": "シット",
+    "faction": "嫉妬",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "このチップが手元にある限り、双方はそのターンの強制BETチップ数以上の数字のカードをKEEPできない。死神にも適用する。",
+    "appearance": "未確定",
+    "personality": "自分より優れた者を排除することで安心する",
+    "pending": [
+      "強制BET数は実際に賭けた枚数か必要枚数か、慈愛との処理順",
+      "既存の強制ATTACK・美食の強制KEEPとの優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "sonemi",
+    "name": "ソネミ",
+    "skill": "妬み",
+    "english": "RESENTMENT",
+    "lord": "シット",
+    "faction": "嫉妬",
+    "timing": "BET TIME",
+    "type": "消滅型",
+    "description": "このチップを消滅させ、このバトル中の相手の固有チップによるあらゆる数値のプラス加算補正をマイナスに反転する。カード数字、獲得チップ、追加獲得値の成長、使用回数などを含む。倍率・固定値への変更は対象外。処理済み効果には遡及しない。",
+    "appearance": "未確定",
+    "personality": "自分が得をするより相手が利益を失うことを喜ぶ",
+    "pending": [
+      "各数値の下限（カード1・獲得0等）、補正の適用順と消滅時のBET上限再計算"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyouran",
+    "name": "キョウラン",
+    "skill": "狂乱",
+    "english": "FRENZY",
+    "lord": "フンヌ",
+    "faction": "憤怒",
+    "timing": "常時・ターン開始時解除",
+    "type": "非消費型",
+    "description": "このチップが手元にある限り、双方のバトルの勝敗関係をすべて反転する。通常シンボル・数字の強弱・死神・特殊役・ゲームの強制敗北も反転する。引き分け・恩赦・消滅は変更なし。毎ターン開始時、自分のチップ1枚を消滅させればそのターンのみ双方が通常の勝敗関係に戻る。",
+    "appearance": "赤紫の乱れたツインテール、非対称の角、拘束具風ベルト、赤黒の衣装",
+    "personality": "理性を失うと自分が傷つくことすら気にせず暴走する",
+    "pending": [
+      "2枚所持でも非重複、CHOICE前に解除する案",
+      "固有能力による勝敗確定効果との優先順位"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "shousou",
+    "name": "ショウソウ",
+    "skill": "焦燥",
+    "english": "IMPATIENCE",
+    "lord": "フンヌ",
+    "faction": "憤怒",
+    "timing": "強制BET",
+    "type": "非消費型",
+    "description": "このチップを強制BETしたターン、相手がKEEPを選ぶには自分へチップ2枚を渡さなければならない。",
+    "appearance": "乱れた橙色の短髪、短い角、時計・砂時計モチーフ",
+    "personality": "待たされることを嫌い、思い通りに進まないと苛立つ",
+    "pending": [
+      "BET外から支払い、支払い不能ならKEEP不可という案",
+      "双方のコール確定後に支払い、双方KEEPでも返却しない案"
+    ],
+    "gender": "女の子",
+    "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "gifun",
+    "name": "ギフン",
+    "skill": "義憤",
+    "english": "RIGHTEOUS WRATH",
+    "lord": "フンヌ",
+    "faction": "憤怒",
+    "timing": "相手の干渉能力に反応してBET",
+    "type": "非消費型",
+    "description": "相手が自分に影響を及ぼす固有チップ効果を使用した時、このチップをBETできる。BETしたターン、自分のあらゆるカードの数字を9として扱い、この数字はいかなる効果でも変更できない。",
+    "appearance": "白髪に赤いメッシュ、黒い角、赤い瞳、白と深紅の軍服風衣装",
+    "personality": "不公平や理不尽を許さず、自らの正義に妥協しない",
+    "pending": [
+      "自己強化のみは発動対象外、常時干渉も対象とする案",
+      "特殊役・ペア成立は元数字参照、死神1も判定上9、狂乱反転・虚栄数字無効は有効という案",
+      "干渉が複数のフェーズで発生した際の反応BET処理"
     ],
     "gender": "女の子",
     "species": "悪魔",
