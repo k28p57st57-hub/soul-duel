@@ -407,13 +407,16 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .reference-modal .refhead{background:#312337;color:#f6dfb8;margin:-12px -12px 10px;padding:10px 12px;top:-12px;border-bottom:1px solid #b3976a;font-size:17px}
 .reference-modal .refhead button{background:#503746;color:#ffe5c0;border:1px solid #bf9b6f;border-radius:5px;min-height:40px;font-size:14px}
 @media(max-height:650px){#app{--nav-height:54px}.refnav.gothic-nav button{min-height:43px;font-size:12px;gap:2px}.refnav.gothic-nav button svg{width:19px;height:19px}.duel-hud .soul-total strong,.player-hud .soul-total strong{font-size:21px}.reference-modal .refbody{max-height:88dvh}}
+/* v0.36: full-size readable matchup reference */
+.controls-grid .loss-open{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:38px;padding:7px 12px;border:1px solid #c2a171;border-radius:5px;background:linear-gradient(#473344,#2b202e);color:#f5dab1;font-size:14px;font-weight:800;margin:3px 0}
+.loss-modal .refbody{max-width:680px}.loss-current{display:grid;justify-items:center;gap:5px;padding:8px;border:1px solid #b99d79;border-radius:7px;background:#e9ded2}.loss-current small{font-size:12px;color:#574754}.loss-choice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.loss-choice button{display:grid;justify-items:center;gap:4px;padding:5px 8px;background:#f7f1e9;border:1px solid #c0ac98;border-radius:5px;color:#34283a}.loss-choice button.chosen{outline:2px solid #a23d59;background:#f2dae0}.loss-choice .art-card.mini-card{width:52px}.loss-section{margin-top:13px;padding:10px;border:1px solid #c7b4a0;border-radius:6px;background:#fffaf4}.loss-section h3{font-size:15px;margin:0 0 9px;padding-bottom:5px;border-bottom:1px solid #d7c5b3;color:#663049}.loss-section .loss-cards,.loss-section .loss-roles{gap:8px;justify-content:flex-start}.loss-section .art-card.loss-card{width:clamp(65px,19vw,92px);height:auto;aspect-ratio:3/4}.loss-section .loss-role{min-width:0;padding:7px;gap:5px;background:#f4edf4}.loss-section .loss-role .art-card.mini-card{width:clamp(42px,12vw,59px)}.loss-section .loss-role small{font-size:12px;white-space:normal;text-align:center}.loss-note{font-size:12px;line-height:1.6;color:#635565}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.35</small>
+    <small>固有能力プレイテスト / v0.36</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -702,6 +705,7 @@ function soulFlow(f){
   return '<div class="chip-flow"><div class="flow-head">'+label+'</div><div class="flow-piles">'+pile(1)+'<div class="flow-track '+direction+'">'+arrow+dots+'</div>'+pile(0)+'</div><small>最終BET　CPU '+f.bet[1]+' / YOU '+f.bet[0]+'</small></div>';
 }
 function soulBar(p){let active=['choice','call','attackSkill','bet','show'].includes(g.phase),stake=active?g.bet[p]:0;return Array.from({length:g.chips[p]},(_,i)=>'<i class="'+(i>=g.chips[p]-stake?'staked':'')+'"></i>').join('')}
+function openLossGuide(index){const opts=options(g.h[0]);if(!opts.length)return;const idx=Math.max(0,Math.min(index??g.selectedOption??0,opts.length-1));const o=opts[idx];document.querySelector('.loss-modal')?.remove();const el=document.createElement('div');el.className='refsheet reference-modal loss-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true" aria-label="負けるカード"><div class="refhead"><strong>負けるカード</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><div class="loss-current"><small>確認する自分の手</small><div class="loss-choice">'+opts.map((x,i)=>'<button class="'+(idx===i?'chosen':'')+'" onclick="openLossGuide('+i+')">'+optionArt(x)+'</button>').join('')+'</div><b>'+label(o)+'</b></div><section class="loss-section"><h3>通常カード</h3><div class="loss-cards">'+visualLosses(o)+'</div></section><section class="loss-section"><h3>ペア統合カード</h3><div class="loss-cards">'+visualLosses(o,true)+'</div></section><section class="loss-section"><h3>特殊役</h3><div class="loss-roles">'+visualRoleLosses(o)+'</div></section><p class="loss-note">ALL＝全数字、↑＝表示の数字以上。カードの相性を示す一覧であり、相手の手札や出現確率を示すものではありません。</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
 function renderBattlePicker(){
   const opts=options(g.h[0]);
   const {idx,o,losses}=selectedOptionData();
@@ -711,10 +715,7 @@ function renderBattlePicker(){
       <div class="mini-cards">${o.cards.map(c=>cardHtml(c,true)).join('')}</div>
       <div class="infobox"><h3>${label(o)}</h3><p>${o.r!==undefined?roleDetail(o.r):(o.cards.length===2?'同じ数字の2枚を統合。構成シンボルから選択し、合算値は最大9。':'単独カードで勝負する。')}</p></div>
     </div>
-    <div class="loss-grid">
-      <div class="loss-list"><strong>負ける通常カード</strong><div class="loss-cards">${visualLosses(o)}</div><details><summary>統合カードの相性</summary><div class="loss-cards">${visualLosses(o,true)}</div></details></div>
-      <div class="loss-list"><strong>負ける特殊役</strong><div class="loss-roles">${visualRoleLosses(o)}</div></div>
-    </div>
+    <button class="loss-open" onclick="openLossGuide()">負けるカード・特殊役を見る <span>▸</span></button>
     <div class="actions">${btn('この手で勝負する',`fight(${idx})`,false,'primary')}</div>
   </div>`;
 }
@@ -800,7 +801,7 @@ function render(){
   if(g.phase==='call') h+=`<div>${betForecast()}<div class="phasehint">ATTACKで勝負、KEEPで手札を温存。KEEPした次ターンはATTACK必須。</div><div class="actions">${btn('ATTACK',"call('A')",false,'attack')}${btn('KEEP',"call('K')",g.forced[0],'keep')}</div></div>`;
   if(g.phase==='bet'){
     const diff=g.bet[1]-g.bet[0], cap=Math.min(...g.chips), min=Math.max(...g.bet)+1;
-    h+=`<div><div id="betForecast">${betForecast()}</div><div class="phasehint">${diff>0?`CPUが ${diff} 枚上乗せ中。CALLして応じるか、FOLDで降りる。`:'CHECKで現状維持、またはRAISEで上乗せ。'}</div><div class="actions">${diff>0?btn('CALL',"action('call')",false,'primary'):btn('CHECK',"action('check')",false,'primary')}${btn('FOLD',"action('fold')",false,'danger')}</div>`;
+    h+=`<div><div id="betForecast">${betForecast()}</div><button class="loss-open" onclick="openLossGuide()">負けるカード・特殊役を見る <span>▸</span></button><div class="phasehint">${diff>0?`CPUが ${diff} 枚上乗せ中。CALLして応じるか、FOLDで降りる。`:'CHECKで現状維持、またはRAISEで上乗せ。'}</div><div class="actions">${diff>0?btn('CALL',"action('call')",false,'primary'):btn('CHECK',"action('check')",false,'primary')}${btn('FOLD',"action('fold')",false,'danger')}</div>`;
     if(cap>=min)h+=`<div class="raisebox"><button class="mini" onclick="document.getElementById('raise').stepDown();refreshForecast()">−</button><input id="raise" oninput="refreshForecast()" type="number" min="${min}" max="${cap}" value="${min}"><button class="mini" onclick="document.getElementById('raise').stepUp();refreshForecast()">＋</button>${btn('RAISE',"action('raise',Number(document.getElementById('raise').value))")}${btn('ALL IN',`action('raise',${cap})`)}</div>`;
     h+='</div>';
   }
