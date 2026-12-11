@@ -424,7 +424,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 .proto-sigil{display:inline-grid;place-items:center;width:100%;height:100%;min-width:20px;min-height:20px;border-radius:50%;border:2px solid #c7a56d;background:radial-gradient(ellipse,#3d3047,#19121e);color:var(--sigil-color);font:bold 19px Georgia,serif;box-sizing:border-box;text-shadow:0 0 7px currentColor}.special-disc.dormant .proto-sigil{filter:grayscale(1);opacity:.7}.chip-info>.proto-sigil{width:100px;height:100px;display:grid;margin:12px auto;font-size:48px}.roster-modal label{display:block;margin:8px 0}.roster-modal select{font-size:16px;padding:7px;max-width:100%}.roster-grid{display:grid;gap:6px;margin-top:10px}.roster-grid details{border:1px solid #b89b79;border-radius:6px;padding:6px}.roster-grid summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.roster-grid summary img,.roster-grid summary .proto-sigil{width:32px;height:32px;object-fit:contain}.roster-grid p{font-size:13px;margin:5px 0}.peek-note{font-size:12px;color:#e6d3a8}
 .pride-note{padding:5px 8px;text-align:center;color:#ead4ff;background:#513765;border:1px solid #b18ae0;border-radius:5px;font-size:12px;font-weight:bold}
 
-/* v0.50 portrait-first layout: original artwork and card/chip motion preserved */
+/* v0.51 portrait-first layout: original artwork and card/chip motion preserved */
 html,body{height:100%;overflow:hidden}
 #app{--nav-height:48px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--controls-height:clamp(150px,24dvh,198px);height:100dvh;min-height:0;padding:0;max-width:600px;margin:auto;display:grid;grid-template-rows:minmax(0,1fr) var(--controls-height) calc(var(--nav-height) + var(--safe-bottom));background:#17121d}
 #app>.board{height:auto;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 27%,#503244 0%,#231927 52%,#17121d 90%);overflow:hidden}
@@ -511,7 +511,7 @@ html,body{height:100%;overflow:hidden}
 @media(max-height:700px){#app{--controls-height:140px;--nav-height:43px}#app:has(>.phase-bet),#app:has(>.phase-show),#app:has(>.phase-early){--controls-height:172px}.board .portrait-stage{height:calc((100% - var(--safe-top) - 80px)*.41)}.board .tablewrap{top:calc(var(--safe-top) + 80px + (100% - var(--safe-top) - 80px)*.34)}.controls-grid .actions button{min-height:32px}.controls-grid .raisebox button,.controls-grid .raisebox input{min-height:30px;height:30px}.controls-grid .optionlist .mini-card{width:20px}.controls-grid .pride-note{display:none}}
 @media(orientation:landscape) and (max-height:500px){#app{max-width:100%;grid-template-columns:minmax(0,1fr) minmax(245px,37%);grid-template-rows:minmax(0,1fr) 42px;--safe-bottom:env(safe-area-inset-bottom,0px)}#app>.board{grid-column:1;grid-row:1}#app>.controls-grid{grid-column:2;grid-row:1;justify-content:center;overflow-y:auto}#app>.refnav{grid-column:1/-1;grid-row:2}.board .portrait-stage{left:0;right:45%;height:calc(100% - 105px)}.board .tablewrap{left:34%;top:calc(var(--safe-top) + 82px)}.tablewrap .foreground-hand .center{width:40px}}
 
-/* v0.50: choose single cards directly on the tabletop */
+/* v0.51: choose single cards directly on the tabletop */
 .tablewrap .foreground-hand .hand-select{pointer-events:auto;touch-action:manipulation;appearance:none;-webkit-appearance:none;border:0;background:none;box-shadow:none;padding:0;margin:0;min-height:0;display:block;cursor:pointer;position:relative}
 .tablewrap .foreground-hand .hand-select:focus-visible{outline:2px solid #f2d497;outline-offset:4px;border-radius:6px}
 .tablewrap .foreground-hand .hand-select .tag{pointer-events:none;white-space:nowrap}
@@ -524,13 +524,19 @@ html,body{height:100%;overflow:hidden}
 .controls-grid .hand-picker .optionlist .mini-card{width:20px}
 .controls-grid .hand-picker .optionlist .optionbtn{min-width:62px}
 @media(max-height:700px){.hand-picker .hand-pick-hint{font-size:10px}.hand-picker:has(.combo-picker) .hand-pick-hint{display:none}.controls-grid .hand-picker .optionlist .mini-card{width:18px}.hand-picker .selected-hand-label{font-size:10px}}
+/* v0.51 persistent portrait layers: only change on mood transition */
+.portrait-stage .portrait-layer{opacity:0;transition:opacity .32s ease-in-out;will-change:opacity}
+.portrait-stage .portrait-layer.portrait-current,.player-portrait-stage .portrait-layer.portrait-current{opacity:1}
+.player-portrait-stage{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:50%}
+.player-portrait-stage .portrait-layer{position:absolute;inset:0;opacity:0;transition:opacity .32s ease-in-out;object-fit:cover;object-position:50% 10%}
+@media(prefers-reduced-motion:reduce){.portrait-layer{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.50</small>
+    <small>固有能力プレイテスト / v0.51</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -1557,7 +1563,7 @@ function pure(p){return heldSkill(p,11)}
 function blocked(p){return pure(1-p)}
 function activeSkill(p,k){return g.skill[p]?.kind===k}
 function patienceReady(p){return g.tokens[p].length>0&&g.tokens[p].every(c=>c.kind===10&&usable(c,p))}
-function skillMark(p,c,phase){if(!c)return;g.skill[p]=c;g.skillTiming[p]=phase;if([1,5,7,9].includes(c.kind))c.spent=true;log((p?'CPU':'YOU')+' '+CHARACTERS[c.kind].skill+' BET')}
+function skillMark(p,c,phase){if(!c)return;g.skill[p]=c;g.skillTiming[p]=phase;if(g.portraitEvent)g.portraitEvent[p]='skill';if([1,5,7,9].includes(c.kind))c.spent=true;log((p?'CPU':'YOU')+' '+CHARACTERS[c.kind].skill+' BET')}
 function rankFor(o){return o.pride?9:Math.min(9,o.n+(o.envy||0))}
 function neutralBattle(){return g.skill.some((c,p)=>c?.kind===11)}
 function roleBlocked(p){return pure(p)||neutralBattle()}
@@ -1587,7 +1593,7 @@ function beginChoice(){g.phase='choice';g.message='運命のカードを1枚選�
 function start(){
   lastSoulSnapshot=null;pendingSoulFx=null;
   g={deck:buildDeck(),discard:[],out:[],publicDiscard:[],publicOut:[],h:[[],[]],chips:[15,15],tokens:[freshTokens(0),freshTokens(1)],characters:[playerCharacter,opponentCharacter],skill:[null,null],streak:[0,0],winner:-1,t:0,log:[],replay:[],turnEvents:[],turnReveal:[],phase:'',stats:{keep:0,battle:0,fold:0},selectedOption:null,privateSeen:[[],[]],privateHistory:[[],[]],lastBattleLoser:null,humilityNext:[false,false],kindnessDebt:null,specialWinner:null};
-  next();
+  preloadDuelPortraits();next();
 }
 function log(s){g.log.unshift('T'+g.t+' '+s);g.turnEvents.push(s)}
 function moveCards(cards,target,publicList,publicFlag=false){
@@ -1606,7 +1612,7 @@ function prideActive(p){return activeSkill(p,2)&&!!g.allIn?.[p]}
 function battleOptions(p){return options(g.h[p]).filter(o=>o.r===undefined||!roleBlocked(p)).map(o=>o.r!==undefined||o.s===3?o:{...o,pride:prideActive(p),envy:heldSkill(p,3)?Math.max(0,g.chips[1-p]-g.chips[p]):0,neutral:neutralBattle()})}
 function next(){
 if(g.specialWinner!==null||g.chips.some(x=>x===0)){g.phase='end';render();return}
-g.calls=[];g.t++;g.allIn=[false,false];g.turnEvents=[];g.turnReveal=[];g.turnOwn=[];g.turnChips=[...g.chips];g.lastFlow=null;g.skill=[null,null];g.skillTiming=[null,null];g.wrathReveals=[[],[]];g.glutton=null;g.early=null;g.charmed=false;g.cpuCharmed=false;g.winner=-1;g.resolvingOptions=null;g.selectedOption=null;
+g.portraitEvent=[null,null];g.calls=[];g.t++;g.allIn=[false,false];g.turnEvents=[];g.turnReveal=[];g.turnOwn=[];g.turnChips=[...g.chips];g.lastFlow=null;g.skill=[null,null];g.skillTiming=[null,null];g.wrathReveals=[[],[]];g.glutton=null;g.early=null;g.charmed=false;g.cpuCharmed=false;g.winner=-1;g.resolvingOptions=null;g.selectedOption=null;
 g.faceChoice=[...g.humilityNext];g.humilityNext=[false,false];let need=g.faceChoice.reduce((a,b)=>a+(b?4:3),0);
 if(g.deck.length<need){g.deck=shuffle(g.deck.concat(g.discard));g.discard=[];g.publicDiscard=[];g.privateSeen=[[],[]];if(g.deck.length<need){g.deck=shuffle(g.deck.concat(g.out));g.out=[];g.publicOut=[]}log('山札を再シャッフル')}
 const charity=g.tokens.some((_,p)=>heldSkill(p,9));g.baseMandatory=charity?Math.ceil(g.t/2):g.t;g.charitySaved=g.chips.map(n=>Math.min(g.t,n)-Math.min(g.baseMandatory,n));
@@ -1642,7 +1648,7 @@ const k=g.skill.findIndex((c,p)=>c?.kind===13&&!blocked(p));if(k>=0){beginEarly(
 if(Math.max(...g.bet)>=Math.min(...g.chips)){showdown();return}advance()}
 function beginEarly(p,debt){g.early={p,debt,option:null,response:false};g.actor=p;g.phase='early';g.message=(debt?'親切の返礼':'親切')+'：'+(p?'CPU':'YOU')+'が先行公開';if(p===1){const o=bestFor(1),cap=Math.min(...g.chips),n=strength(o,1)>.35&&Math.random()<.55?Math.max(g.bet[1],Math.min(cap,Math.max(...g.bet)+1)):g.bet[1];earlyCommit(o,n);return}render()}
 function earlyChoose(i,n){if(g.phase!=='early'||g.early.p!==0)return;let o=battleOptions(0)[i];if(!o)return;earlyCommit(o,n)}
-function earlyCommit(o,n){let p=g.early.p,q=1-p,cap=Math.min(...g.chips);if(!Number.isInteger(n)||n<g.bet[p]||n>Math.max(cap,g.bet[p])||!o||(n!==g.bet[p]&&n<=Math.max(...g.bet)))return;if(n>Math.max(...g.bet)&&n===cap)g.allIn[p]=true;g.bet[p]=n;g.early.option=battleOptions(p).find(x=>x.r===o.r&&x.s===o.s&&x.n===o.n&&x.cards.every(c=>o.cards.includes(c)))||o;g.early.response=true;g.phase='earlyResponse';g.actor=q;log('親切 '+(p?'CPU':'YOU')+' 先行公開 '+label(g.early.option));if(q===1){let b=responseBest(1,g.early.option),v=compare(b,g.early.option);earlyRespond(v<0&&!noFold(1)?'fold':'call');return}render()}
+function earlyCommit(o,n){let p=g.early.p,q=1-p,cap=Math.min(...g.chips);if(!Number.isInteger(n)||n<g.bet[p]||n>Math.max(cap,g.bet[p])||!o||(n!==g.bet[p]&&n<=Math.max(...g.bet)))return;if(n>Math.max(...g.bet)&&n===cap)g.allIn[p]=true;if(n>g.bet[p])g.portraitEvent[p]='raise';g.bet[p]=n;g.early.option=battleOptions(p).find(x=>x.r===o.r&&x.s===o.s&&x.n===o.n&&x.cards.every(c=>o.cards.includes(c)))||o;g.early.response=true;g.phase='earlyResponse';g.actor=q;log('親切 '+(p?'CPU':'YOU')+' 先行公開 '+label(g.early.option));if(q===1){let b=responseBest(1,g.early.option),v=compare(b,g.early.option);earlyRespond(v<0&&!noFold(1)?'fold':'call');return}render()}
 function earlyRespond(a){if(g.phase!=='earlyResponse')return;let p=g.early.p,q=1-p;if(a==='fold'){if(noFold(q))return;g.phase='bet';g.actor=q;action('fold',0,q);return}g.bet[q]=Math.max(g.bet[q],Math.min(g.chips[q],g.bet[p]));if(!g.early.debt)g.kindnessDebt=q;showdown()}
 function gluttonCall(){if(g.phase!=='glutton')return;showdown()}
 function strength(o,p=null){let sum=0,total=0;const known=p===null?[]:[...knownDiscard(p),...g.publicOut,...g.h[p]];for(let s=0;s<4;s++)for(let n=1;n<=9;n++)if(s!==3||n===1||n===9){const w=p===null?1:Math.max(0,(s!==3&&(n===1||n===9)?3:2)-known.filter(c=>c.s===s&&c.n===n).length);sum+=w*Math.sign(compare(o,{s,n,cards:[{s,n}]}));total+=w}return total?sum/total:0}
@@ -1668,7 +1674,7 @@ function action(a,n=0,p=0){
     finish(msg);return;
   }
   if(a==='raise'){
-    if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;if(activeSkill(p,5)&&!blocked(p)&&!g.glutton){g.glutton={p};g.bet[q]=Math.min(g.chips[q],2*n);g.phase='glutton';log('暴食：強制BET '+g.bet[q]);if(p===1)gluttonCall();else render();return}if(n===cap){g.allIn[p]=true;log((p?'CPU':'YOU')+' ALL IN '+n);if(prideActive(p))log('傲慢：同シンボルの数字比較を9として扱う')}else log((p?'CPU':'YOU')+' RAISE '+n)
+    if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>cap)return;g.bet[p]=n;g.checks=0;g.portraitEvent[p]='raise';if(activeSkill(p,5)&&!blocked(p)&&!g.glutton){g.glutton={p};g.bet[q]=Math.min(g.chips[q],2*n);g.phase='glutton';log('暴食：強制BET '+g.bet[q]);if(p===1)gluttonCall();else render();return}if(n===cap){g.allIn[p]=true;log((p?'CPU':'YOU')+' ALL IN '+n);if(prideActive(p))log('傲慢：同シンボルの数字比較を9として扱う')}else log((p?'CPU':'YOU')+' RAISE '+n)
   }else if(a==='call'){
     g.bet[p]=g.bet[q];log((p?'CPU':'YOU')+' CALL');showdown();return
   }else{
@@ -1860,7 +1866,7 @@ function chipTap(k,p,live){if(suppressChipClick)return;if((timingOK(k,g.phase)&&
 function openChipInfo(k,p,live){const ch=CHARACTERS[k],el=document.createElement('div');el.className='refsheet';el.innerHTML='<div class="refbody chip-info" role="dialog" aria-modal="true"><div class="refhead"><strong>'+ch.skill+'</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div>'+chipFace(k)+'<p>'+skillDescription(k)+'</p><p>状態：'+(live?'使用可能':'休眠・消費済み')+'</p><p>所持者：'+(p?'CPU':'YOU')+'</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
 let suppressChipClick=false;
 function bindChipDrag(){document.querySelectorAll('.visible-special').forEach(el=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.button!==0)return;let k=+el.dataset.kind,p=+el.dataset.owner,live=+el.dataset.live;d={x:e.clientX,y:e.clientY,ghost:null,held:false};el.setPointerCapture(e.pointerId);d.timer=setTimeout(()=>{if(!d||d.ghost)return;d.held=true;suppressChipClick=true;openChipInfo(k,p,live)},480)});el.addEventListener('pointermove',e=>{if(!d||d.held)return;let dist=Math.hypot(e.clientX-d.x,e.clientY-d.y);if(dist>8){clearTimeout(d.timer);if(!el.classList.contains('skill-draggable'))return;if(!d.ghost){d.ghost=el.cloneNode(true);d.ghost.className='chip-drag-ghost';document.body.appendChild(d.ghost);document.getElementById('skillDrop')?.classList.add('drop-ready')}d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'}});const end=(e,cancel=false)=>{if(!d)return;clearTimeout(d.timer);if(d.ghost){let drop=document.getElementById('skillDrop'),r=drop?.getBoundingClientRect();d.ghost.remove();drop?.classList.remove('drop-ready');suppressChipClick=true;if(!cancel&&r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&['skill','attackSkill'].includes(g.phase))chooseSkill(true)}d=null;setTimeout(()=>suppressChipClick=false,350)};el.addEventListener('pointerup',e=>end(e));el.addEventListener('pointercancel',e=>end(e,true));el.addEventListener('lostpointercapture',e=>end(e,true));el.addEventListener('click',e=>{if(suppressChipClick){e.preventDefault();e.stopImmediatePropagation()}},true);el.addEventListener('contextmenu',e=>e.preventDefault())})}
-function soulPlate(p){let k=g.characters[p],ch=CHARACTERS[k],n=g.tokens[p].filter(c=>usable(c,p)).length,active=g.phase!=='skill'&&g.skill[p];return '<div class="soul-plate '+(p?'enemy':'self')+'"><button class="sigil" onclick="openChipInfo('+k+','+p+','+(n?1:0)+')" aria-label="'+ch.skill+' の説明">'+(!p&&ch.portrait?'<img class="player-avatar" src="'+ch.portrait+'" alt="'+ch.name+'">':chipFace(k))+'</button><div class="soul-identity"><small>'+(p?'OPPONENT':'PLAYER')+'</small><b>'+ch.name+'</b></div><div class="soul-total"><small>手持ち</small><strong>'+Math.max(0,g.chips[p]-(['wrath','choice','call','attackSkill','bet','glutton','early','earlyResponse','show'].includes(g.phase)?g.bet[p]:0))+'</strong></div><button class="ability-plate '+(active?'activated':'')+'" onclick="openChipInfo('+k+','+p+','+(n?1:0)+')"><small>'+ch.skill+(active?' · 発動中':'')+'</small><strong>'+(k===0?'×'+2**g.streak[p]:n+' / 2')+'</strong><small>'+(k===0?'使用可能 '+n+'枚':'使用可能チップ')+'</small></button></div>'}
+function soulPlate(p){let k=g.characters[p],ch=CHARACTERS[k],n=g.tokens[p].filter(c=>usable(c,p)).length,active=g.phase!=='skill'&&g.skill[p];return '<div class="soul-plate '+(p?'enemy':'self')+'"><button class="sigil" onclick="openChipInfo('+k+','+p+','+(n?1:0)+')" aria-label="'+ch.skill+' の説明">'+(!p&&ch.portrait?'<span class="player-portrait-stage"></span>':chipFace(k))+'</button><div class="soul-identity"><small>'+(p?'OPPONENT':'PLAYER')+'</small><b>'+ch.name+'</b></div><div class="soul-total"><small>手持ち</small><strong>'+Math.max(0,g.chips[p]-(['wrath','choice','call','attackSkill','bet','glutton','early','earlyResponse','show'].includes(g.phase)?g.bet[p]:0))+'</strong></div><button class="ability-plate '+(active?'activated':'')+'" onclick="openChipInfo('+k+','+p+','+(n?1:0)+')"><small>'+ch.skill+(active?' · 発動中':'')+'</small><strong>'+(k===0?'×'+2**g.streak[p]:n+' / 2')+'</strong><small>'+(k===0?'使用可能 '+n+'枚':'使用可能チップ')+'</small></button></div>'}
 function betForecast(n=Math.max(...g.bet)){let win=projectedTransfer(0,g.glutton?g.bet[1]:n),lose=projectedTransfer(1,g.glutton?g.bet[0]:n),fold=projectedTransfer(1,g.bet[0],'fold');return '<div class="bet-forecast"><span>勝利 <b class="gain">＋'+win+'</b></span><span>敗北 <b class="loss">−'+lose+'</b></span><span>FOLD <b>−'+fold+'</b></span><small>通常決着の概算（慈愛返還・特殊勝利を除く）</small></div>'}
 function refreshForecast(){let el=document.getElementById('betForecast'),n=Number(document.getElementById('raise')?.value);if(el&&Number.isInteger(n)&&n>=Math.max(...g.bet)&&n<=Math.min(...g.chips))el.innerHTML=betForecast(n)}
 function publicCounts(){let known=[...knownDiscard(0),...g.publicOut],own=g.h[0],count=(a,s,n)=>a.filter(c=>c.s===s&&c.n===n).length;return '<p>公開済みは現在の捨て札・除外のみ。残存候補＝初期枚数 − 公開済み − 自分の手札。非公開の捨て札・相手手札も含む上限で、実際の山札枚数ではありません。</p><div class="count-grid">'+N.map((name,s)=>'<section><b>'+S[s]+' '+name+'</b><div class="count-cells">'+Array.from({length:9},(_,i)=>i+1).filter(n=>s!==3||n===1||n===9).map(n=>{let total=s!==3&&(n===1||n===9)?3:2,d=count(knownDiscard(0),s,n),o=count(g.publicOut,s,n),left=Math.max(0,total-d-o-count(own,s,n));return '<div><strong>'+n+'</strong><small>捨 '+d+' / 除 '+o+'</small><b class="'+(left===0?'exhausted':'')+'">候補 '+left+'</b></div>'}).join('')+'</div></section>').join('')+'</div>'}
@@ -1869,8 +1875,32 @@ function replayBody(){if(!g.replay.length)return '<p>完了したターンはあ
 function replayStep(n){replayIndex=Math.max(0,Math.min(g.replay.length-1,replayIndex+n));let el=document.getElementById('replayBody');if(el)el.innerHTML=replayBody()}
 function gothicNav(){const icons={public:'<rect x="5" y="3" width="12" height="16" rx="1"/><path d="M8 21H20V7M8 11l3-4 3 4-3 4z"/>',match:'<path d="M12 3v17M5 21h14M3 7h18M5 7l-4 8h8zm14 0-4 8h8z"/>',roles:'<path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2z"/><circle cx="12" cy="12" r="3"/>',log:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1zm0 0v16M5 8h4M5 12h4M15 8h4M15 12h4"/>'};return '<nav class="refnav gothic-nav">'+[['public','公開済み'],['match','相性表'],['roles','特殊役'],['log','履歴']].map(([k,t])=>'<button onclick="openRef(\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">'+icons[k]+'</svg><span>'+t+'</span></button>').join('')+'<button class="menu-toggle" onclick="openDuelMenu()"><span>☰</span><span>メニュー</span></button></nav>'}
 function fitTable(){}
-function portraitStage(){const ch=CHARACTERS[g.characters[1]];const fallback='<div class="portrait-fallback"><span>'+ch.sigil+'</span><small>'+ch.name+' · 立ち絵準備中</small></div>';return '<div class="portrait-stage">'+(ch.portrait?'<img class="duel-portrait" src="'+ch.portrait+'" alt="'+ch.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false"><div hidden class="portrait-error">'+fallback+'</div>':fallback)+'</div>'}
-function openDuelMenu(){const el=document.createElement('div');el.className='refsheet reference-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>SOUL DUEL</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><div class="actions"><button onclick="this.closest(\'.refsheet\').remove();openRoster()">キャラ選択</button><button onclick="if(confirm(\'対戦を最初からやり直しますか？\')){this.closest(\'.refsheet\').remove();start()}">リセット</button></div><p>v0.50 · 対戦画面レイアウト試作</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
+const PORTRAIT_ASSETS={"0":{"loss":"ゴウヨク_チップ喪失.png","gain":"ゴウヨク_チップ獲得.png","raise":"ゴウヨク_レイズ.png","crisis":"ゴウヨク_敗北寸前.png","win":"ゴウヨク_最終勝利.png","lose":"ゴウヨク_最終敗北.PNG","skill":"ゴウヨク_特殊チップ使用.png","normal":"ゴウヨク_通常.PNG"},"1":{"normal":"セッセイ_通常.PNG"}};
+for(const [k,a] of Object.entries(PORTRAIT_ASSETS))if(a.normal)CHARACTERS[k].portrait=encodeURI(a.normal);
+function portraitMood(p,state=g){
+ const c=state.chips[p],a=state.lastFlow;
+ if(state.phase==='end'){
+  const w=state.specialWinner!==null?state.specialWinner:state.chips[0]===state.chips[1]? -1:state.chips[0]===0?1:0;
+  if(w>=0)return w===p?'win':'lose';
+ }
+ if(state.baseMandatory>c)return 'crisis';
+ if(state.phase==='result'&&a){const d=a.after[p]-a.before[p];if(d!==0)return d>0?'gain':'loss'}
+ if(state.portraitEvent?.[p])return state.portraitEvent[p];
+ return 'normal';
+}
+function portraitPath(p,state=g){const k=state.characters[p],a=PORTRAIT_ASSETS[k];return a?encodeURI(a[portraitMood(p,state)]||a.normal):CHARACTERS[k].portrait||''}
+const portraitCache=new Map();
+function preloadPortrait(src){if(!src)return Promise.resolve(false);if(!portraitCache.has(src)){const img=new Image();const promise=new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=src;if(img.complete&&img.naturalWidth)resolve(true)});portraitCache.set(src,promise)}return portraitCache.get(src)}
+function preloadDuelPortraits(){for(const k of new Set(g.characters)){for(const path of Object.values(PORTRAIT_ASSETS[k]||{}))preloadPortrait(encodeURI(path))}}
+function syncPortrait(stage,p,avatar=false){
+ if(!stage)return;const src=portraitPath(p);const ch=CHARACTERS[g.characters[p]];
+ if(!src){stage.replaceChildren();if(!avatar){const fallback=document.createElement('div');fallback.className='portrait-fallback';fallback.textContent=ch.sigil+' '+ch.name+' · 立ち絵準備中';stage.appendChild(fallback)}return}
+ if(stage.dataset.target===src)return;stage.dataset.target=src;
+ const show=(path)=>{if(stage.dataset.target!==src||!stage.isConnected)return;const old=[...stage.querySelectorAll('img')];if(old.some(i=>i.dataset.path===path&&i.classList.contains('portrait-current')))return;const img=document.createElement('img');img.className=avatar?'portrait-layer player-avatar':'portrait-layer duel-portrait';img.alt=ch.name;img.dataset.path=path;img.src=path;stage.appendChild(img);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(stage.dataset.target!==src||!stage.isConnected){img.remove();return}img.classList.add('portrait-current');for(const x of old)x.classList.remove('portrait-current');stage.querySelectorAll('.portrait-fallback').forEach(x=>x.remove());setTimeout(()=>old.forEach(x=>x.remove()),350)}))};
+ preloadPortrait(src).then(ok=>{if(ok)show(src);else {const normal=CHARACTERS[g.characters[p]].portrait;preloadPortrait(normal).then(ok=>{if(ok)show(normal)})}})
+}
+function portraitStage(){return '<div class="portrait-stage" aria-label="相手の立ち絵"></div>'}
+function openDuelMenu(){const el=document.createElement('div');el.className='refsheet reference-modal';el.innerHTML='<div class="refbody" role="dialog" aria-modal="true"><div class="refhead"><strong>SOUL DUEL</strong><button onclick="this.closest(\'.refsheet\').remove()">閉じる ×</button></div><div class="actions"><button onclick="this.closest(\'.refsheet\').remove();openRoster()">キャラ選択</button><button onclick="if(confirm(\'対戦を最初からやり直しますか？\')){this.closest(\'.refsheet\').remove();start()}">リセット</button></div><p>v0.51 · 対戦画面レイアウト試作</p></div>';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
 function render(){
   const oldFx=lastSoulSnapshot; const newFx=soulSnapshot(); const movements=planSoulFx(oldFx,newFx); lastSoulSnapshot=newFx;
   let h=`<section class="panel board ${g.chips[0]<g.baseMandatory||g.chips[1]<g.baseMandatory?'soul-crisis':Math.abs(g.chips[0]-g.chips[1])>=10?'soul-pressure':''}"><div class="statusbar gothic-status"><div class="phase-plaque"><small>PHASE</small><strong>${phaseLabel()}</strong></div><div class="turn-seal" aria-label="ターン ${g.t}"><small>TURN</small><strong>${romanTurn(g.t)}</strong></div><div class="deck-plaque"><small>DECK</small><strong>${g.deck.length} / 64</strong></div></div><div class="message">${g.message}</div><div class="duel-hud enemy-hud">${soulPlate(1)}</div>${portraitStage()}<div class="tablewrap ${g.phase==='choice'?'deal-phase':''}"><div class="table-art" aria-hidden="true"></div>${g.chips[0]<g.baseMandatory||g.chips[1]<g.baseMandatory?`<div class="void-warning"><span class="void-mouth" aria-hidden="true"></span><b>${g.chips[0]<g.baseMandatory?'YOU':'CPU'} · KEEP不能</b></div>`:""}${g.skillFlash&&g.skill.some(Boolean)?`<div class="skill-flash">${g.skill.map((c,p)=>c?`<span>${chipFace(c.kind)}${p?"CPU":"YOU"} · ${CHARACTERS[c.kind].skill}</span>`:"").join("")}</div>`:""}${reserveChips(0)}${reserveChips(1)}<div class="table-reserve-counters">${reserveCounter(1)}${reserveCounter(0)}</div><div class="opponent-hand">${renderOpponentHand()}</div><div class="foreground-hand">${renderForegroundHand()}</div>
@@ -1896,7 +1926,7 @@ function render(){
   h+='</div></section>';
 
   h+=gothicNav();
-  document.getElementById('app').innerHTML=h;fitTable();bindChipDrag();g.skillFlash=false;
+  const app=document.getElementById('app'),oldPortrait=app.querySelector('.portrait-stage'),oldAvatar=app.querySelector('.player-portrait-stage');app.innerHTML=h;const newPortrait=app.querySelector('.portrait-stage'),newAvatar=app.querySelector('.player-portrait-stage');if(oldPortrait&&newPortrait)newPortrait.replaceWith(oldPortrait);if(oldAvatar&&newAvatar)newAvatar.replaceWith(oldAvatar);syncPortrait(app.querySelector('.portrait-stage'),1);syncPortrait(app.querySelector('.player-portrait-stage'),0,true);fitTable();bindChipDrag();g.skillFlash=false;
   if(g.phase==='choice'&&(lastDealState!==g||lastDealTurn!==g.t)){lastDealState=g;lastDealTurn=g.t;document.querySelector('.tablewrap')?.classList.add('deal-motion')}if(g.phase==='call'&&lastRenderPhase==='choice')document.querySelector('.tablewrap')?.classList.add('land-motion');lastRenderPhase=g.phase;
   if(movements.length){if(revealing)pendingSoulFx={state:g,movements};else animateSoulFx(movements)}
 }
