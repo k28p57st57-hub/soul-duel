@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.45</small>
+    <small>固有能力プレイテスト / v0.46</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -979,6 +979,439 @@ const VASSAL_DESIGNS = [
     ],
     "gender": "女の子",
     "species": "悪魔",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "sisso",
+    "name": "シッソ",
+    "skill": "質素",
+    "english": "SIMPLICITY",
+    "lord": "セッセイ",
+    "faction": "節制",
+    "timing": "常時＋BET TIME開始時",
+    "type": "常時＋1枚につき1回消費",
+    "description": "手元にある間KEEP不可。CHOICE候補を裏向き4枚とし2枚選んで確認、片方を公開破棄し残りを獲得。BET TIME開始時、公開前に数字またはシンボルを公開指定し、その基準のみで勝敗判定する。死神・特殊役固有の相性も無効。",
+    "appearance": "淡い亜麻色の短髪、小さな光輪と翼、簡素な白い服",
+    "personality": "質素を尊ぶ",
+    "pending": [
+      "数字・シンボルを持たない特殊役の処理",
+      "消費後の常時効果"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "yokusei",
+    "name": "ヨクセイ",
+    "skill": "抑制",
+    "english": "RESTRAINT",
+    "lord": "セッセイ",
+    "faction": "節制",
+    "timing": "BET・バトル成立",
+    "type": "非消費型",
+    "description": "双方RAISE不可。通常カードの数字は片側のBET枚数を上限とする。死神1はそのまま、死神9はBETが9未満なら死神1、9以上なら9。役成立は元の数字。",
+    "appearance": "未確定",
+    "personality": "他者の行動も抑えようとする",
+    "pending": [
+      "非対称BET時の上限",
+      "他の数字固定能力との優先順位"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "chochiku",
+    "name": "チョチク",
+    "skill": "貯蓄",
+    "english": "SAVINGS",
+    "lord": "セッセイ",
+    "faction": "節制",
+    "timing": "CHOICE後＋任意解放",
+    "type": "貯蓄1回・解放時消滅",
+    "description": "手元のチップ1枚につき1回、CHOICEしたカードを任意で貯蓄する。死神も可。貯蓄後は山札の一番上を手札に加える。チップを任意で消滅させると貯蓄カードを手札に加えられ、3枚になってもよい。貯蓄中にチップを奪われるか能力を無効化されると貯蓄カードは消滅。",
+    "appearance": "未確定",
+    "personality": "将来に備える",
+    "pending": [
+      "解放は公開前までとする案",
+      "貯蓄情報の公開範囲・2枚同時解放時の手札上限"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "keii",
+    "name": "ケイイ",
+    "skill": "敬意",
+    "english": "RESPECT",
+    "lord": "ケンソン",
+    "faction": "謙遜",
+    "timing": "相手RAISEへのCALL/RAISE",
+    "type": "非消費型",
+    "description": "相手のRAISEにこのチップでCALLまたはRAISEすると発動。自分がRAISEした場合相手FOLD不可。このバトルに影響する双方の固有能力を無効化する。バトル勝者は敗者にチップ2枚を渡す。",
+    "appearance": "未確定",
+    "personality": "他者の価値を認める",
+    "pending": [
+      "敬意自身は無効対象外",
+      "処理済み効果は巻き戻さない",
+      "FOLD・強制敗北・譲渡不足時の精算"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "hige",
+    "name": "ヒゲ",
+    "skill": "卑下",
+    "english": "SELF-DEPRECATION",
+    "lord": "ケンソン",
+    "faction": "謙遜",
+    "timing": "BET・バトル成立／単独ATTACK",
+    "type": "1枚につき1回消費",
+    "description": "自分の使用カードの数字を半減（切り捨て、最低1）、死神9は1扱い。バトル勝利時は相手の支払い2倍。単独ATTACK成功にも報酬倍増適用。",
+    "appearance": "未確定",
+    "personality": "自分の価値を低く見積もる",
+    "pending": [
+      "ペア統合後半減、役成立は元の数字とする案",
+      "FOLD勝利は倍増なし"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "muga",
+    "name": "ムガ",
+    "skill": "無我",
+    "english": "SELFLESSNESS",
+    "lord": "ケンソン",
+    "faction": "謙遜",
+    "timing": "強制BET",
+    "type": "非消費型",
+    "description": "強制BETでこのチップを支払う際、任意で当該ターンの強制BETの倍を支払える。相手もそれに応じる。",
+    "appearance": "未確定",
+    "personality": "自我への執着を捨てる",
+    "pending": [
+      "不足時は全所持BET・ATTACK強制とする案",
+      "慈愛・献身との計算順"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kenshin",
+    "name": "ケンシン",
+    "skill": "献身",
+    "english": "DEVOTION",
+    "lord": "ジアイ",
+    "faction": "慈愛",
+    "timing": "強制BET",
+    "type": "非消費型",
+    "description": "このチップ1枚で強制BETを代用し、当該強制BETと同価値扱い。勝利時相手は通常通り支払う。自分からRAISE不可、FOLD不可、相手RAISEには通常チップで必ずCALL、不足時ALL IN。このチップをBETしたバトルで敗北するたび自分の強制BET枚数が永続的に1増える。",
+    "appearance": "未確定",
+    "personality": "他者の負担を引き受ける",
+    "pending": [
+      "増加はチップ喪失後も残る",
+      "非対称精算と複数能力の優先順位"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyoukan",
+    "name": "キョウカン",
+    "skill": "共感",
+    "english": "EMPATHY",
+    "lord": "ジアイ",
+    "faction": "慈愛",
+    "timing": "KEEP経由・BET TIME後公開前",
+    "type": "消滅型",
+    "description": "KEEPして手札2枚以上の場合、このチップを任意で消滅させ、手札2枚の片方の数字またはシンボルの一方をもう片方に合わせる。死神にも適用可能。ただし変更後の死神は1・9のみ許可。変更後のペア・特殊役成立可。",
+    "appearance": "未確定",
+    "personality": "他者の痛みを自らのものとする",
+    "pending": [
+      "浄化時の変化解除と役の再選択"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "renbin",
+    "name": "レンビン",
+    "skill": "憐憫",
+    "english": "PITY",
+    "lord": "ジアイ",
+    "faction": "慈愛",
+    "timing": "双方カード公開後",
+    "type": "消滅型",
+    "description": "どちらかまたは双方が死神を使用していた場合、このチップを消滅させ、死神が絡むすべての特殊効果・相性・強制敗北・VANISH・特殊役効果を無効化する。死神1・9は純粋な数字として扱う。",
+    "appearance": "未確定",
+    "personality": "哀れな者に情けをかける",
+    "pending": [
+      "DP等の無効化後の比較数字"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "fukutsu",
+    "name": "フクツ",
+    "skill": "不屈",
+    "english": "INDOMITABLE",
+    "lord": "ニンタイ",
+    "faction": "忍耐",
+    "timing": "BET・バトル成立",
+    "type": "非消費型",
+    "description": "数字比較による自分の敗北を引き分けにする。シンボル相性・特殊役相性による敗北は通常通り。ペア統合の数字比較も対象。",
+    "appearance": "未確定",
+    "personality": "困難にも屈しない",
+    "pending": [
+      "数値による特殊な敗北との区別"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kugyou",
+    "name": "クギョウ",
+    "skill": "苦行",
+    "english": "PENANCE",
+    "lord": "ニンタイ",
+    "faction": "忍耐",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "手元にある間、相手よりチップが少ない状態で自分からRAISEしたバトルで勝利または相手FOLDなら追加2枚奪う。ターン開始にCHOICEしたカードを一切見ず単独ATTACK成功・バトル勝利・相手FOLDなら獲得2倍。KEEP中は両効果使用不可。",
+    "appearance": "未確定",
+    "personality": "苦難を求める",
+    "pending": [
+      "両効果併用時は通常報酬×2＋2案",
+      "所持枚数比較はRAISE直前・BET込み案"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "shuunen",
+    "name": "シュウネン",
+    "skill": "執念",
+    "english": "OBSESSION",
+    "lord": "ニンタイ",
+    "faction": "忍耐",
+    "timing": "ターン開始",
+    "type": "1枚につき1回消費",
+    "description": "死神を含むシンボル1種を宣言。相手にCHOICE候補3枚配布後、指定シンボルが初めて現れるまで山札を公開し、そのカードを獲得、それ以前のカードを公開破棄。通常CHOICEなし。そのターンKEEPのみ、既にKEEP中は使用不可。",
+    "appearance": "未確定",
+    "personality": "目的を諦めない",
+    "pending": [
+      "対象不在・再シャッフルの有限探索",
+      "強制ATTACK時は発動不可案"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "muku",
+    "name": "ムク",
+    "skill": "無垢",
+    "english": "INNOCENCE",
+    "lord": "ジュンケツ",
+    "faction": "純潔",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "手元にある間、そのバトルで死神が1枚でも公開されるまで自分のカードは元のシンボルに加え太陽としても扱う。追加シンボルは特殊役に関与できない。浄化による無効化対象外。",
+    "appearance": "未確定",
+    "personality": "穢れを知らない",
+    "pending": [
+      "有利なシンボルを選ぶ判定案",
+      "ペア形成に追加シンボルを使わない案"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "jouka",
+    "name": "ジョウカ",
+    "skill": "浄化",
+    "english": "PURIFICATION",
+    "lord": "ジュンケツ",
+    "faction": "純潔",
+    "timing": "任意・公開後も可",
+    "type": "消滅型",
+    "description": "このチップを消滅させ、そのターン中の双方の固有チップ効果を無効化する。無垢は無効化不可。処理済みの行動・支払いは巻き戻さず、継続中・未処理の効果を無効化する。",
+    "appearance": "未確定",
+    "personality": "穢れを清める",
+    "pending": [
+      "公開後に手札変化解除で役が崩れた場合の処理"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kouketsu",
+    "name": "コウケツ",
+    "skill": "高潔",
+    "english": "INTEGRITY",
+    "lord": "ジュンケツ",
+    "faction": "純潔",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "手元にある間、自分のカード数字は最低5、数字への能力干渉を受けない。死神使用不可、死神に対抗できるカード・特殊役の処理も適用しない。役・ペア成立は元の数字。CHOICE候補が全死神なら引き直す。",
+    "appearance": "未確定",
+    "personality": "信念を曲げない",
+    "pending": [
+      "義憤との優先順位",
+      "死神だけが手札に残った場合"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "tankyuu",
+    "name": "タンキュウ",
+    "skill": "探求",
+    "english": "INQUIRY",
+    "lord": "キンベン",
+    "faction": "勤勉",
+    "timing": "常時＋強制BET",
+    "type": "非消費型・敗北で常時効果喪失",
+    "description": "手元にある間CHOICE候補3枚のうち任意1枚を確認してから選択。強制BETしたターン相手のCHOICEカードの数字を知る。このチップをBETして勝利し続ける限り前者を維持し、敗北した場合以降は残りの探求チップも相手数字確認のみとなる。",
+    "appearance": "未確定",
+    "personality": "未知の知識を求める",
+    "pending": [
+      "引き分け・双方KEEP・FOLDの扱い"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "jukuren",
+    "name": "ジュクレン",
+    "skill": "熟練",
+    "english": "MASTERY",
+    "lord": "キンベン",
+    "faction": "勤勉",
+    "timing": "BET・バトル成立",
+    "type": "非消費型",
+    "description": "このチップをBETし、前回の単独ATTACKまたはバトルで使用したカードと同じシンボルを使用すると数字9扱い。死神には適用しない。",
+    "appearance": "未確定",
+    "personality": "経験を積み、ブラフも使いこなす",
+    "pending": [
+      "ペアは統合後シンボル、役成立に影響なし案",
+      "特殊役使用後の記録"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kiritsu",
+    "name": "キリツ",
+    "skill": "規律",
+    "english": "DISCIPLINE",
+    "lord": "キンベン",
+    "faction": "勤勉",
+    "timing": "強制BET・CHOICE前",
+    "type": "1枚につき1回消費",
+    "description": "死神を含むシンボル1種を宣言。そのターン双方は指定シンボルをATTACK・バトル・KEEPに使用不可。CHOICEした該当カードと既存KEEPの該当カードは公開破棄。双方の手札がなくなればBET返還し次ターン。一方のみ手札なしならATTACK不可、他方ATTACKなら単独成功、KEEPならBET返還。",
+    "appearance": "未確定",
+    "personality": "規則を厳守する",
+    "pending": [
+      "強制ATTACKとの優先順位"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kyouryoku",
+    "name": "キョウリョク",
+    "skill": "協力",
+    "english": "COOPERATION",
+    "lord": "シンセツ",
+    "faction": "親切",
+    "timing": "常時",
+    "type": "非消費型",
+    "description": "手元にある限り手札2枚以上なら数字に関係なく任意の2枚をペア統合できる。通常の合計上限9・シンボル選択・死神不可を維持。特殊役成立条件は変更なし。",
+    "appearance": "未確定",
+    "personality": "他者と力を合わせる",
+    "pending": [],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "kandai",
+    "name": "カンダイ",
+    "skill": "寛大",
+    "english": "GENEROSITY",
+    "lord": "シンセツ",
+    "faction": "親切",
+    "timing": "強制BET",
+    "type": "1枚につき1回消費",
+    "description": "相手は当該ターンCHOICE候補3枚を確認して1枚選べる。相手は自分に3チップ支払わなければATTACK不可。相手が手札2枚でATTACKしない場合は両方破棄。",
+    "appearance": "未確定",
+    "personality": "他者に自由を与えるが代償を求める",
+    "pending": [
+      "強制ATTACK時に3枚不足する場合の処理",
+      "2枚破棄時の公開範囲"
+    ],
+    "gender": "女の子",
+    "species": "天使",
+    "implementation": "design_registered_pending_battle_logic",
+    "artStatus": "未制作・外見案"
+  },
+  {
+    "id": "dokuzen",
+    "name": "ドクゼン",
+    "skill": "独善",
+    "english": "SELF-RIGHTEOUSNESS",
+    "lord": "シンセツ",
+    "faction": "親切",
+    "timing": "BET TIME・ALL IN宣言",
+    "type": "消滅型",
+    "description": "このチップをBETして自分からALL IN宣言した場合、相手は応じなければならずFOLD不可。自分は死神・特殊役使用不可、ペア統合可。相手の使用カード制限なし。勝敗・引き分けにかかわらず使用したチップは消滅。",
+    "appearance": "未確定",
+    "personality": "自らの正しさを押し付ける",
+    "pending": [
+      "宣言時に使用カードを固定する案",
+      "相手所持不足はALL IN案"
+    ],
+    "gender": "女の子",
+    "species": "天使",
     "implementation": "design_registered_pending_battle_logic",
     "artStatus": "未制作・外見案"
   }
