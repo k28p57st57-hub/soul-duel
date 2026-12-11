@@ -429,7 +429,7 @@ html,body{width:100%;margin:0;max-width:none;min-height:100%;background:#17121d}
 <header>
   <div>
     <h1>SOUL DUEL</h1>
-    <small>固有能力プレイテスト / v0.46</small>
+    <small>固有能力プレイテスト / v0.47</small>
   </div>
   <a href="card-forge.html" style="font-size:11px;color:inherit;font-weight:800">カード工房 ↗</a>
 </header>
@@ -449,13 +449,13 @@ const shortLabel=o=>o.r!==undefined?RSHORT[o.r]:name(o)+(o.cards.length===2?'統
 const ROLE_CARDS=[[{s:0,n:1},{s:0,n:9}],[{s:1,n:1},{s:1,n:9}],[{s:2,n:1},{s:2,n:9}],[{s:0,n:1},{s:1,n:9}],[{s:3,n:1},{s:3,n:9}],[{s:1,n:1},{s:2,n:9}],[{s:1,n:9},{s:2,n:1}]];
 function options(h){
   let a=h.map(c=>({...c,cards:[c]}));
-  if(h.length===2){
-    let [x,y]=h;
+  for(let i=0;i<h.length;i++)for(let j=i+1;j<h.length;j++){
+    let x=h[i],y=h[j],pair=[x,y];
     for(let r=0;r<ROLE_CARDS.length;r++){
       const [u,v]=ROLE_CARDS[r],eq=(c,d)=>c.s===d.s&&c.n===d.n;
-      if((eq(x,u)&&eq(y,v))||(eq(x,v)&&eq(y,u)))a.push({r,cards:h});
+      if((eq(x,u)&&eq(y,v))||(eq(x,v)&&eq(y,u)))a.push({r,cards:pair});
     }
-    if(x.n===y.n&&x.s!==3&&y.s!==3)for(let symbol of new Set([x.s,y.s]))a.push({s:symbol,n:Math.min(9,x.n*2),cards:h});
+    if(x.n===y.n&&x.s!==3&&y.s!==3)for(let symbol of new Set([x.s,y.s]))a.push({s:symbol,n:Math.min(9,x.n*2),cards:pair});
   }
   return a;
 }
@@ -1455,10 +1455,10 @@ function heldSkill(p,k){return g.tokens[p].some(c=>c.kind===k&&usable(c,p))}
 function pure(p){return heldSkill(p,11)}
 function blocked(p){return pure(1-p)}
 function activeSkill(p,k){return g.skill[p]?.kind===k}
-function patienceReady(p){return g.tokens[p].length>0&&g.tokens[p].every(c=>c.kind===10&&usable(c,p))&&!blocked(p)}
+function patienceReady(p){return g.tokens[p].length>0&&g.tokens[p].every(c=>c.kind===10&&usable(c,p))}
 function skillMark(p,c,phase){if(!c)return;g.skill[p]=c;g.skillTiming[p]=phase;if([1,5,7,9].includes(c.kind))c.spent=true;log((p?'CPU':'YOU')+' '+CHARACTERS[c.kind].skill+' BET')}
 function rankFor(o){return o.pride?9:Math.min(9,o.n+(o.envy||0))}
-function neutralBattle(){return g.skill.some((c,p)=>c?.kind===11&&!blocked(p))}
+function neutralBattle(){return g.skill.some((c,p)=>c?.kind===11)}
 function roleBlocked(p){return pure(p)||neutralBattle()}
 function noFold(p){return activeSkill(1-p,6)&&g.skillTiming[1-p]==='attackSkill'&&!pure(p)}
 function knownDiscard(p){return [...new Map([...g.publicDiscard,...g.privateSeen[p].filter(c=>g.discard.some(x=>x.id===c.id))].map(c=>[c.id,c])).values()]}
@@ -1501,14 +1501,14 @@ function clearHand(p,{used=[],usedToOut=true,revealUsed=false,revealUnused=false
   if(unused.length) moveCards(unused,g.discard,g.publicDiscard,revealUnused);
   g.h[p]=[];
 }
-function prideActive(p){return activeSkill(p,2)&&!!g.allIn?.[p]&&!blocked(p)}
-function battleOptions(p){return options(g.h[p]).filter(o=>o.r===undefined||!roleBlocked(p)).map(o=>o.r!==undefined||o.s===3?o:{...o,pride:prideActive(p),envy:heldSkill(p,3)&&!blocked(p)?Math.max(0,g.chips[1-p]-g.chips[p]):0,neutral:neutralBattle()})}
+function prideActive(p){return activeSkill(p,2)&&!!g.allIn?.[p]}
+function battleOptions(p){return options(g.h[p]).filter(o=>o.r===undefined||!roleBlocked(p)).map(o=>o.r!==undefined||o.s===3?o:{...o,pride:prideActive(p),envy:heldSkill(p,3)?Math.max(0,g.chips[1-p]-g.chips[p]):0,neutral:neutralBattle()})}
 function next(){
 if(g.specialWinner!==null||g.chips.some(x=>x===0)){g.phase='end';render();return}
 g.calls=[];g.t++;g.allIn=[false,false];g.turnEvents=[];g.turnReveal=[];g.turnOwn=[];g.turnChips=[...g.chips];g.lastFlow=null;g.skill=[null,null];g.skillTiming=[null,null];g.wrathReveals=[[],[]];g.glutton=null;g.early=null;g.charmed=false;g.cpuCharmed=false;g.winner=-1;g.resolvingOptions=null;g.selectedOption=null;
 g.faceChoice=[...g.humilityNext];g.humilityNext=[false,false];let need=g.faceChoice.reduce((a,b)=>a+(b?4:3),0);
 if(g.deck.length<need){g.deck=shuffle(g.deck.concat(g.discard));g.discard=[];g.publicDiscard=[];g.privateSeen=[[],[]];if(g.deck.length<need){g.deck=shuffle(g.deck.concat(g.out));g.out=[];g.publicOut=[]}log('山札を再シャッフル')}
-const charity=g.tokens.some((_,p)=>heldSkill(p,9)&&!blocked(p));g.baseMandatory=charity?Math.ceil(g.t/2):g.t;g.charitySaved=Math.min(g.t,...g.chips)-Math.min(g.baseMandatory,...g.chips);
+const charity=g.tokens.some((_,p)=>heldSkill(p,9));g.baseMandatory=charity?Math.ceil(g.t/2):g.t;g.charitySaved=Math.min(g.t,...g.chips)-Math.min(g.baseMandatory,...g.chips);
 g.forced=g.chips.map((n,i)=>n<g.baseMandatory||g.h[i].length>0);let b=Math.min(g.baseMandatory,...g.chips);g.bet=[b,b];g.deal=[g.deck.splice(0,g.faceChoice[0]?4:3),g.deck.splice(0,g.faceChoice[1]?4:3)];
 const cpu=skillForPhase(1,'skill');g.cpuPending=cpu&&(cpu.kind===1?g.t>=3&&g.chips[1]<=10:cpu.kind===0?g.streak[1]>0&&Math.random()<.35:Math.random()<.7)?cpu:null;
 g.phase='skill';g.message='通常BET または 固有能力チップを選択';if(!skillForPhase(0,'skill')){chooseSkill(false);return}render();
@@ -1521,7 +1521,7 @@ g.turnOwn=g.h[0].map(copyCard);g.cpuCall=g.forced[1]?'A':(g.h[1][0].s!==3&&Math.
 }
 function charm(){if(g.phase!=='call'||g.charmed||g.skill[0])return;const c=skillForPhase(0,'call');if(!c)return;skillMark(0,c,'call');g.charmed=!blocked(0);g.message=g.charmed?'魅了：相手は '+(g.cpuCall==='A'?'ATTACK':'KEEP'):'純潔により魅了無効';render()}
 function projectedTransfer(w,n,mode='battle'){if(w<0)return 0;const l=1-w,normal=mode==='battle'||mode==='unilateral';let a=g.skill.findIndex((c,p)=>c?.kind===0&&!blocked(p));if(a>=0&&normal)n*=2**Math.min(30,g.streak[a]);if(activeSkill(l,1))n=Math.floor(n/2);if(activeSkill(w,8)&&mode==='battle')n=Math.floor(n/2);return Math.max(0,Math.min(g.chips[l],n))}
-function settle(w,n,mode='battle'){if(w<0)return 0;let l=1-w,pat=patienceReady(w)&&['battle','unilateral'].includes(mode);n=projectedTransfer(w,n,mode);g.tokens[w].push(...takeTokens(l,n));syncChips();if(mode==='battle'){if(activeSkill(w,8))g.humilityNext[w]=true;if(activeSkill(l,9)&&!blocked(l)){const refund=Math.min(g.charitySaved,g.chips[w]);g.tokens[l].push(...takeTokens(w,refund));syncChips();log('慈愛：'+refund+'枚返還')}}
+function settle(w,n,mode='battle'){if(w<0)return 0;let l=1-w,pat=patienceReady(w)&&['battle','unilateral'].includes(mode);n=projectedTransfer(w,n,mode);g.tokens[w].push(...takeTokens(l,n));syncChips();if(mode==='battle'){if(activeSkill(w,8))g.humilityNext[w]=true;if(activeSkill(l,9)){const refund=Math.min(g.charitySaved,g.chips[w]);g.tokens[l].push(...takeTokens(w,refund));syncChips();log('慈愛：'+refund+'枚返還')}}
 if(pat){g.specialWinner=w;log('忍耐：特殊勝利')}if(mode!=='grace')g.winner=w;return n}
 function call(a){if(revealing||g.phase!=='call')return;
   if(a==='K'&&g.forced[0])return;const cc=!g.skill[1]&&!g.charmed&&skillForPhase(1,'call');if(cc&&Math.random()<.8){skillMark(1,cc,'call');if(!blocked(1)){g.cpuCall=a==='K'?'A':g.cpuCall;g.cpuCharmed=true}}let b=g.cpuCall;g.calls=[a,b];log('YOU '+a+' / CPU '+b);if(a==='K')g.stats.keep++;
@@ -1536,7 +1536,7 @@ function call(a){if(revealing||g.phase!=='call')return;
 }
 function chooseAttackSkill(use){if(g.phase!=='attackSkill')return;const c=use?skillForPhase(0,'attackSkill'):null;if(c)skillMark(0,c,'attackSkill');g.skillFlash=g.skill.some(Boolean);enterBet()}
 function enterBet(){g.phase='bet';g.stats.battle++;g.actor=g.chips[0]<=g.chips[1]?0:1;g.checks=0;g.message='BET TIME';
-if(g.kindnessDebt!==null){const p=g.kindnessDebt;g.kindnessDebt=null;if(!pure(p)){beginEarly(p,true);return}}
+if(g.kindnessDebt!==null){const p=g.kindnessDebt;g.kindnessDebt=null;beginEarly(p,true);return}
 const k=g.skill.findIndex((c,p)=>c?.kind===13&&!blocked(p));if(k>=0){beginEarly(k,false);return}
 if(g.bet[0]===Math.min(...g.chips)){showdown();return}advance()}
 function beginEarly(p,debt){g.early={p,debt,option:null,response:false};g.actor=p;g.phase='early';g.message=(debt?'親切の返礼':'親切')+'：'+(p?'CPU':'YOU')+'が先行公開';if(p===1){earlyCommit(bestFor(1),g.bet[1]);return}render()}
