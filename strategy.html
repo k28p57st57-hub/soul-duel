@@ -540,6 +540,19 @@ html,body{height:100%;overflow:hidden}
 .strategy-reveal .reveal-result{min-height:2em;font-size:clamp(14px,4vw,20px)}
 .reveal-clue{display:grid;place-items:center;width:100%;height:100%;border:1px solid #aa8d66;border-radius:9px;background:#36253d;color:#fff0cd;font-size:clamp(12px,4vw,30px)}
 @media(prefers-reduced-motion:reduce){.strategy-reveal .flipinner{animation-delay:0s}}
+.strategy-matchup{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;isolation:isolate}
+.strategy-matchup-node{position:absolute;transform:translate(-50%,-50%);width:24%;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:#302430;overflow:hidden;display:grid;place-items:center;z-index:1;color:#fff;font-size:clamp(12px,4vw,16px)}
+.strategy-matchup-node img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.strategy-matchup-node b{align-self:end;position:relative;width:100%;padding:3px 0;text-align:center;background:#1d1422e8}
+.strategy-matchup-arrow{position:absolute;height:3px;transform-origin:center left;background:var(--ink);color:var(--ink);border-radius:2px}
+.strategy-matchup-arrow::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:9px solid currentColor;border-block:5px solid transparent}
+.strategy-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:12px 0}
+.strategy-role-recipe{background:#2c2333;border:1px solid #806847;border-radius:8px;padding:8px;text-align:center}
+.strategy-role-recipe h3{font-size:13px;margin:0 0 6px}
+.strategy-role-cards{display:flex;align-items:center;justify-content:center;gap:4px}
+.strategy-role-cards .mini-card{width:min(40%,58px);height:auto;aspect-ratio:3/4}
+.strategy-role-matrix{width:100%;border-collapse:collapse;text-align:center;font-size:11px}
+.strategy-role-matrix :is(th,td){padding:3px 0;border-bottom:1px solid #80684766}
 </style></head><body><main id="app"></main><script>const S=['☀','☾','★','☠'];
 const N=['太陽','月','星','死神'];
 const R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','デスパレード','メテオ','クレセント'];
@@ -707,11 +720,41 @@ if(g.phase==='WAGER'){let max=Math.max(...g.bet),cap=Math.min(...g.chips),d=g.ac
 if(g.phase==='SHOW')h+='<p>使用カード・特殊役を選択</p><div class="optionlist">'+options(g.h[0]).map((o,i)=>button(label(o),'fight('+i+')')).join('')+'</div>';
 if(g.phase==='RESULT')h+='<div class="actions">'+button('NEXT TURN →','next()')+'</div>';
 if(g.phase==='END')h+='<h2>'+(g.chips[0]===g.chips[1]?'DRAW':g.chips[0]>g.chips[1]?'VICTORY':'DEFEAT')+'</h2><div class="actions">'+button('再対戦','setup()')+'</div>';
-h+='</div></div></section><nav class="refnav gothic-nav">'+button('公開済み','publicView()')+button('相性表','rules()')+button('特殊役','rules()')+button('履歴','logView()')+button('☰ メニュー',"if(confirm('対戦終了？'))setup()")+'</nav>';app.innerHTML=h}
+h+='</div></div></section><nav class="refnav gothic-nav">'+button('公開済み','publicView()')+button('相性表','matchupGuide()')+button('特殊役','roleGuide()')+button('履歴','logView()')+button('☰ メニュー',"if(confirm('対戦終了？'))setup()")+'</nav>';app.innerHTML=h}
 function modal(h){const d=document.createElement('dialog');d.innerHTML=h+button('閉じる','this.closest(\'dialog\').close()');document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.showModal()}
 function publicView(){modal('<h2>公開破棄 '+g.pub.size+'</h2><div class="scrollcards">'+g.discard.filter(c=>g.pub.has(c.id)).map(art).join('')+'</div><h2>除外</h2><div class="scrollcards">'+g.out.map(art).join('')+'</div>')}
 function logView(){modal('<h2>対戦ログ</h2>'+g.log.map(x=>'<p>'+esc(x)+'</p>').join(''))}
-function rules(){modal('<h2>ルール</h2><p>太陽＞月＞星＞太陽。同シンボルは大きい数字。死神1・9は通常に勝つが太陽9・1に負ける。死神9対1は強制勝利、同じ死神はBET消滅。</p><p>同数字の通常2枚は合計（最大9）し構成シンボルを選ぶ。特殊役同士は相性表に従う。同役は恩赦。</p>'+ROLE_CARDS.map((a,i)=>'<p>'+R[i]+' '+a.map(name).join('＋')+'</p>').join('')+'<table><tr><th>役</th>'+RSHORT.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+M.map((a,i)=>'<tr><th>'+RSHORT[i]+'</th>'+a.map(v=>'<td>'+(v>0?'○':v<0?'×':'＝')+'</td>').join('')+'</tr>').join('')+'</table>'+ITEMS.map(x=>'<p>'+x[1]+'：'+x[3]+'</p>').join(''))}
+function matchupGuide(){
+  const positions=[[50,15],[85,79],[15,79],[50,56]];
+  const colors=['#f8c46b','#aebdff','#ed87ad','#ae99be'];
+  // Arrows use the same coordinate system as the illustrated nodes.
+  const edges=[[0,1],[1,2],[2,0],[3,0],[3,1],[3,2]];
+  const arrows=edges.map(([from,to])=>{
+    const [x,y]=positions[from];
+    const [tx,ty]=positions[to];
+    const dx=tx-x,dy=ty-y,distance=Math.hypot(dx,dy);
+    const start=13,end=14;
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    return `<span class="strategy-matchup-arrow" style="--ink:${colors[from]};left:${x+dx/distance*start}%;top:${y+dy/distance*start}%;width:${distance-start-end}%;transform:rotate(${angle}deg)"></span>`;
+  }).join('');
+  const nodes=positions.map(([x,y],i)=>`<span class="strategy-matchup-node" style="--ink:${colors[i]};left:${x}%;top:${y}%"><img src="soul_final_${ART_NAMES[i]}.png" alt=""><b>${N[i]}</b></span>`).join('');
+  modal(`<h2>シンボル相性表</h2>
+    <div class="strategy-matchup" role="img" aria-label="太陽は月に、月は星に、星は太陽に勝つ。死神は基本的に3シンボルすべてに勝つ。">${arrows}${nodes}</div>
+    <p>矢印は勝つ側から負ける側へ。通常カードの同シンボル対決は、数字が大きい側の勝ち。</p>
+    <p><strong>死神の例外</strong><br>死神1は太陽9に、死神9は太陽1に負ける。死神同士は9が1に強制勝利し、同じ数字ならBET消滅。</p>
+    <details><summary>アイテム効果</summary>${ITEMS.map(x=>`<p><b>${x[1]}</b> ${x[3]}</p>`).join('')}</details>`);
+}
+function roleGuide(){
+  const recipes=ROLE_CARDS.map((cards,i)=>`<article class="strategy-role-recipe"><h3>${R[i]}</h3>
+    <div class="strategy-role-cards">${cards.map(c=>cardArt(c.s,c.n,'mini-card')).join('<span aria-hidden="true">＋</span>')}</div>
+  </article>`).join('');
+  const matrix=M.map((row,i)=>`<tr><th scope="row" title="${R[i]}">${RSHORT[i]}</th>${row.map(v=>`<td>${v>0?'○':v<0?'×':'＝'}</td>`).join('')}</tr>`).join('');
+  modal(`<h2>特殊役</h2><div class="strategy-role-grid">${recipes}</div>
+    <h3>特殊役同士の相性</h3>
+    <p>行の役から見て ○ 勝ち・× 負け・＝ 恩赦</p>
+    <table class="strategy-role-matrix"><thead><tr><th scope="col">役</th>${RSHORT.map((x,i)=>`<th scope="col" title="${R[i]}">${x}</th>`).join('')}</tr></thead><tbody>${matrix}</tbody></table>
+    <h3>ペア統合</h3><p>同じ数字の通常カード2枚。数字は合計（最大9）し、元のカードのシンボルから選ぶ。</p>`);
+}
 
 let revealing=false, afterReveal=null;
 function revealCards(groups,title,resolve,resume){
