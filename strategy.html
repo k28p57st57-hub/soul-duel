@@ -527,6 +527,18 @@ html,body{height:100%;overflow:hidden}
 
 
 #app:not(.strategy-game){display:flex;height:100dvh;overflow:auto;flex-direction:column;padding:12px;gap:8px}.strategy-game .strategy-items{display:flex;gap:3px;max-width:170px}.strategy-game .strategy-item{padding:3px 4px;min-height:28px;min-width:0;flex:1;font-size:9px;line-height:1.1;background:#251d2a;border:1px solid #8d7352;border-radius:4px;white-space:normal}.strategy-item b,.strategy-item small{display:block}.strategy-item small{font-size:8px}.strategy-item.used{opacity:.4;text-decoration:line-through}.strategy-item.live{border-color:#f2ca80;box-shadow:0 0 6px #e6b66c88;background:#4b3626}.strategy-game .strategy-deal{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;justify-content:center;width:62%;pointer-events:auto}.strategy-game .op-area .strategy-deal{top:8%}.strategy-game .you-area .strategy-deal{top:43%}.strategy-game .strategy-card-button{flex:0 1 22%;width:22%;max-width:76px;padding:0;border:0;background:none;min-height:0;box-shadow:none}.strategy-game .strategy-card-button:disabled{opacity:1}.strategy-card-button .card,.strategy-card-button .op-back{display:block;width:100%;height:auto;aspect-ratio:3/4}.strategy-game .strategy-info{position:absolute;top:calc(var(--safe-top) + 83px);right:8px;z-index:5;max-width:45%;font-size:10px;color:#d7c4a0;pointer-events:none;text-align:right}.strategy-game .phase-body .strategy-hint{text-align:center;margin:2px}.strategy-recycle{display:flex;overflow-x:auto;gap:4px;max-height:65px}.strategy-recycle button{padding:1px;flex:none}.strategy-recycle .mini-card{width:36px;height:48px}.strategy-game .tablewrap .foreground-hand{flex-wrap:wrap}.strategy-game .tablewrap.deal-phase .foreground-hand{max-height:75%;overflow:auto}.strategy-game .phase-body .optionlist{display:flex;overflow-x:auto}.strategy-game .phase-body .optionlist button{flex:none;font-size:11px}.strategy-game .soul-plate{grid-template-columns:30px minmax(0,1fr) auto minmax(0,170px)}.strategy-game .soul-identity b{font-size:12px}.strategy-game .tablewrap .op-area,.strategy-game .tablewrap .you-area{pointer-events:none}.strategy-game .strategy-deal button{pointer-events:auto}.strategy-game .controls-grid .phase-body{overflow-y:auto}dialog{background:#211b26;color:#e7d6b9;border:1px solid #a3875e;border-radius:10px;width:min(95vw,560px);max-height:85dvh;overflow:auto}dialog::backdrop{background:#000b}.setup{display:grid;grid-template-columns:1fr 1fr;gap:6px}.setup button{display:flex;flex-direction:column;align-items:center;font-size:12px}.setup button small{font-size:10px}.setup button.chosen{border-color:#eacb8e;background:#56402e}#app:not(.strategy-game) header{text-align:center}#app:not(.strategy-game) a{color:#eacb8e;text-align:center}.scrollcards{display:flex;flex-wrap:wrap;gap:5px}.scrollcards .card{width:65px;height:auto;aspect-ratio:3/4} 
+.strategy-game .you-area .strategy-deal{top:41%;width:min(78cqw,390px);gap:clamp(5px,2cqw,12px)}
+.strategy-game .you-area .strategy-card-button{flex:0 1 auto;width:clamp(44px,min(23cqw,14dvh),105px);max-width:none}
+.strategy-game .you-area .strategy-card-button .art-card.card{width:100%}
+.strategy-game .you-area .strategy-deal:has(> :nth-child(4)){width:min(90cqw,440px)}
+.strategy-game .you-area .strategy-deal:has(> :nth-child(4)) .strategy-card-button{width:clamp(40px,min(19cqw,14dvh),96px)}
+.strategy-reveal{overflow:auto}
+.strategy-reveal .reveal-stage{margin:auto}
+.strategy-reveal .reveal-cards{flex-wrap:wrap}
+.strategy-reveal .flipcard{width:clamp(48px,min(18vw,29dvh),115px)}
+.strategy-reveal .reveal-result{min-height:2em;font-size:clamp(14px,4vw,20px)}
+.reveal-clue{display:grid;place-items:center;width:100%;height:100%;border:1px solid #aa8d66;border-radius:9px;background:#36253d;color:#fff0cd;font-size:clamp(12px,4vw,30px)}
+@media(prefers-reduced-motion:reduce){.strategy-reveal .flipinner{animation-delay:0s}}
 </style></head><body><main id="app"></main><script>const S=['☀','☾','★','☠'];
 const N=['太陽','月','星','死神'];
 const R=['ビッグバン','ルナティック','スーパーノヴァ','エクリプス','デスパレード','メテオ','クレセント'];
@@ -604,31 +616,59 @@ function start(a=loadout,b=shuffle(ITEMS.map(x=>x[0])).slice(0,2)){if(a.length!=
 function next(){if(g.chips.some(n=>n<=0)){g.phase='END';render();return}g.t++;g.base=g.t;g.reverse=0;g.skel=[false,false];g.info=[[],[]];g.forced=g.h.map(h=>h.length>0);g.deal=[[],[]];g.selected=-1;g.ready=[false,false];g.calls=[];g.result='';for(let p=0;p<2;p++){let due=g.coffin[p].filter(x=>x.t===g.t);g.h[p].push(...due.map(x=>x.c));g.coffin[p]=g.coffin[p].filter(x=>x.t!==g.t);if(due.length)say((p?'CPU':'YOU')+' コフィン復帰 '+due.length+'枚')}phase('MANDATORY')}
 function phase(k){g.phase=k;g.ready=[false,false];g.target=null;g.selected=-1;if(k==='MANDATORY')updateBet();if(['MANDATORY','CHOICE','RECYCLE','BET'].includes(k)){g.ready=[!available(0).length,!available(1).length];if(g.ready.every(Boolean))return closeWindow();}render();if(['MANDATORY','CHOICE','RECYCLE','BET'].includes(k))cpuWindow()}
 function updateBet(){g.bet=g.chips.map(n=>Math.min(n,g.base))}
-function cpuWindow(){if(testing)return;const state=g,ph=g.phase;setTimeout(()=>{if(g!==state||g.phase!==ph||g.ready[1])return;cpuItem();},350)}
+function cpuWindow(){if(testing)return;const state=g,ph=g.phase;setTimeout(()=>{if(g!==state||g.phase!==ph||g.ready[1]||revealing)return;cpuItem();},350)}
 function cpuItem(){const p=1,ks=available(p);let k=ks.find(k=>{switch(k){case 'greed':return g.t>=3&&g.chips[1]>g.chips[0];case 'boost':return value([...g.h[p],...g.deal[p]],p)<.35;case 'exchange':return value([...g.h[p],...g.deal[p]],p)<.15;case 'snipe':return g.t>=3;case 'skeleton':return g.t>=3;case 'coffin':return g.t<=4&&g.deal[p].length>=3;case 'recycle':return g.t>=2;case 'reverse':{const before=value(g.h[p],p);g.reverse++;const after=value(g.h[p],p);g.reverse--;return after>before+.15}case 'high':return g.t>=2;}});if(k){let i=0;if(k==='snipe')i=Math.floor(Math.random()*g.deal[0].length);if(k==='coffin')i=g.deal[p].map((c,i)=>({i,v:score({...c,cards:[c]},p)})).sort((a,b)=>a.v-b.v)[0].i;if(k==='recycle')i=g.discard.filter(c=>g.pub.has(c.id)).sort((a,b)=>value([...g.h[p],b],p)-value([...g.h[p],a],p))[0].id;use(p,k,i)}else pass(p)}
-function use(p,k,i=0){if(!available(p).includes(k))return false;const q=1-p;let c;switch(k){
+function use(p,k,i=0){if(revealing||!available(p).includes(k))return false;const q=1-p;let c,groups,detail;switch(k){
 case 'greed':g.base*=2;updateBet();break;
 case 'reverse':g.reverse++;break;
 case 'boost':c=draw();if(!c)return false;g.deal[p].push(c);break;
 case 'exchange':[g.deal[p],g.deal[q]]=[g.deal[q],g.deal[p]];break;
-case 'snipe':if(!g.deal[q][i])return false;c=g.deal[q].splice(i,1)[0];discard(c);say(name(c)+' 公開破棄');break;
+case 'snipe':if(!g.deal[q][i])return false;c=g.deal[q].splice(i,1)[0];discard(c);say(name(c)+' 公開破棄');groups=[{p:q,cards:[c]}];detail='公開破棄';break;
 case 'coffin':if(!g.deal[p][i])return false;c=g.deal[p].splice(i,1)[0];g.coffin[p].push({c,t:g.t+3});break;
-case 'skeleton':g.skel[q]=true;g.info[p].push('相手配札：'+g.deal[q].map(c=>S[c.s]).join(' '));break;
-case 'recycle':i=g.discard.findIndex(c=>c.id===i&&g.pub.has(c.id));if(i<0)return false;c=g.discard.splice(i,1)[0];g.pub.delete(c.id);g.h[p].push(c);say(name(c)+' 回収');break;
-case 'high':g.info[p].push('相手手札：'+g.h[q].map(c=>c.n>=5?'HIGH':'LOW').join(' / '));g.info[p].push('候補：'+options(g.h[q]).filter(o=>o.cards.length>1).map(o=>o.r!==undefined?'ERROR':o.n>=5?'ペア HIGH':'ペア LOW').join(' / '));break;
+case 'skeleton':g.skel[q]=true;g.info[p].push('相手配札：'+g.deal[q].map(c=>S[c.s]).join(' '));if(p===0){groups=[{p:q,clues:g.deal[q].map(c=>S[c.s])}];detail='配札のシンボル'}break;
+case 'recycle':i=g.discard.findIndex(c=>c.id===i&&g.pub.has(c.id));if(i<0)return false;c=g.discard.splice(i,1)[0];g.pub.delete(c.id);g.h[p].push(c);say(name(c)+' 回収');groups=[{p,cards:[c]}];detail='公開破棄から手札へ';break;
+case 'high':{
+  const ranks=g.h[q].map(c=>c.n>=5?'HIGH':'LOW');
+  const combos=options(g.h[q]).filter(o=>o.cards.length>1).map(o=>o.r!==undefined?'ERROR':o.n>=5?'ペア HIGH':'ペア LOW');
+  g.info[p].push('相手手札：'+ranks.join(' / '),'候補：'+combos.join(' / '));
+  if(p===0){groups=[{p:q,clues:ranks}];detail=combos.length?'候補：'+combos.join(' / '):'相手手札の高低'}
+  break;
 }
-g.used[p].push(k);say((p?'CPU':'YOU')+' '+item(k)[1]);g.ready=[!available(0).length,!available(1).length];g.target=null;if(g.ready.every(Boolean))closeWindow();else{render();cpuWindow()}return true}
-function pass(p){if(!['MANDATORY','CHOICE','RECYCLE','BET'].includes(g.phase))return;g.ready[p]=true;if(g.ready.every(Boolean))closeWindow();else render()}
+}
+g.used[p].push(k);say((p?'CPU':'YOU')+' '+item(k)[1]);g.ready=[!available(0).length,!available(1).length];g.target=null;
+const resume=()=>{if(g.ready.every(Boolean))closeWindow();else{render();cpuWindow()}};
+if(groups)revealCards(groups,item(k)[1],()=>detail,resume);
+else resume();
+return true}
+function pass(p){if(revealing||!['MANDATORY','CHOICE','RECYCLE','BET'].includes(g.phase))return;g.ready[p]=true;if(g.ready.every(Boolean))closeWindow();else render()}
 function closeWindow(){switch(g.phase){case 'MANDATORY':g.forced=g.forced.map((f,p)=>f||g.base>g.chips[p]);for(let p=0;p<2;p++)for(let i=0;i<3;i++){let c=draw();if(c)g.deal[p].push(c)}if(g.deal.some(a=>!a.length)){g.phase='END';g.result='配札不能';render();return}phase('CHOICE');break;case 'CHOICE':g.phase='PICK';render();break;case 'RECYCLE':g.phase='CALL';render();break;case 'BET':g.phase='WAGER';g.actor=g.chips[0]<=g.chips[1]?0:1;g.checks=0;advance();break}}
 function pick(i){if(g.phase!=='PICK'||!g.deal[0][i])return;let j=g.deal[1].map((c,i)=>({i,v:value([...g.h[1],c],1)})).sort((a,b)=>b.v-a.v)[0].i;for(let p=0;p<2;p++){let c=g.deal[p][p?j:i];g.h[p].push(c);for(const x of g.deal[p])if(x!==c){discard(x,!g.skel[p]);if(g.skel[p])g.hidden.push(x.id)}g.deal[p]=[]}phase('RECYCLE')}
 function transfer(w,n){n=Math.min(n,g.chips[1-w]);g.chips[w]+=n;g.chips[1-w]-=n;return n}
 function clear(p,used=[],win=false,allPublic=false){for(const c of g.h[p]){if(win&&used.includes(c))g.out.push(c);else discard(c,allPublic||used.includes(c))}g.h[p]=[]}
-function call(a){if(g.phase!=='CALL'||(a==='K'&&g.forced[0]))return;const b=g.forced[1]||value(g.h[1],1)>.1||Math.random()<.45?'A':'K';g.calls=[a,b];say('YOU '+a+' / CPU '+b);if(a==='K'&&b==='K')return finish('双方KEEP');if(a!==b){let w=a==='A'?0:1;let msg=(w?'CPU':'YOU')+' 一方的ATTACK：'+g.h[w].map(name).join('・');transfer(w,g.bet[1-w]);clear(w,g.h[w].slice(),true,true);return finish(msg)}phase('BET')}
+function call(a){if(revealing||g.phase!=='CALL'||(a==='K'&&g.forced[0]))return;const b=g.forced[1]||value(g.h[1],1)>.1||Math.random()<.45?'A':'K';g.calls=[a,b];say('YOU '+a+' / CPU '+b);if(a==='K'&&b==='K')return finish('双方KEEP');if(a!==b){let w=a==='A'?0:1;let msg=(w?'CPU':'YOU')+' 一方的ATTACK：'+g.h[w].map(name).join('・');return revealCards([{p:w,cards:g.h[w].slice()}],'ATTACK',()=>{transfer(w,g.bet[1-w]);clear(w,g.h[w].slice(),true,true);return finish(msg)})}phase('BET')}
 function advance(){render();if(g.actor===1&&!testing){const state=g;setTimeout(()=>{if(state!==g||g.phase!=='WAGER'||g.actor!==1)return;let v=value(g.h[1],1),cap=Math.min(...g.chips),max=Math.max(...g.bet);if(g.bet[1]<g.bet[0]){if(v<-.2&&Math.random()<.7)wager('fold',0,1);else if(v>.4&&max<cap&&Math.random()<.3)wager('raise',max+1,1);else wager('call',0,1)}else if(v>.25&&max<cap&&Math.random()<.45)wager('raise',Math.min(cap,max+2),1);else wager('check',0,1)},450)}}
-function wager(a,n=0,p=0){if(g.phase!=='WAGER'||g.actor!==p)return;let q=1-p;if(a==='fold'){transfer(q,g.bet[p]);const msg='FOLD '+(p?'CPU':'YOU')+'：'+g.h.map(h=>h.map(name).join('・')).join(' / ');clear(0,[],false,true);clear(1,[],false,true);return finish(msg)}if(a==='raise'){if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>Math.min(...g.chips))return;g.bet[p]=n;g.checks=0}else if(a==='call'){if(g.bet[p]>=g.bet[q])return;g.bet[p]=g.bet[q];return show()}else if(a==='check'){if(g.bet[p]!==g.bet[q])return;if(++g.checks===2)return show()}else return;say((p?'CPU':'YOU')+' '+a.toUpperCase());g.actor=q;advance()}
+function wager(a,n=0,p=0){if(revealing||g.phase!=='WAGER'||g.actor!==p)return;let q=1-p;if(a==='fold'){const groups=g.h.map((cards,p)=>({p,cards:cards.slice()}));const msg='FOLD '+(p?'CPU':'YOU')+'：'+g.h.map(h=>h.map(name).join('・')).join(' / ');return revealCards(groups,'FOLD',()=>{transfer(q,g.bet[p]);clear(0,[],false,true);clear(1,[],false,true);return finish(msg)})}if(a==='raise'){if(!Number.isInteger(n)||n<=Math.max(...g.bet)||n>Math.min(...g.chips))return;g.bet[p]=n;g.checks=0}else if(a==='call'){if(g.bet[p]>=g.bet[q])return;g.bet[p]=g.bet[q];return show()}else if(a==='check'){if(g.bet[p]!==g.bet[q])return;if(++g.checks===2)return show()}else return;say((p?'CPU':'YOU')+' '+a.toUpperCase());g.actor=q;advance()}
 function show(){g.phase='SHOW';g.cpuOption=best(g.h[1],1);render()}
-function fight(i){if(g.phase!=='SHOW')return;let a=options(g.h[0])[i],b=g.cpuOption;if(!a||!b)return;let v=cmp(a,b),msg=label(a)+' VS '+label(b)+'：';if(v){let w=v>0?0:1;transfer(w,Math.abs(v)===2?g.chips[1-w]:g.bet[1-w]);clear(w,(w?b:a).cards,true);clear(1-w,(w?a:b).cards);msg+=(w?'CPU':'YOU')+(Math.abs(v)===2?' 強制勝利':' 勝利')}else if(a.r!==undefined&&b.r!==undefined){if(g.chips[0]!==g.chips[1])transfer(g.chips[0]<g.chips[1]?0:1,1);clear(0,a.cards);clear(1,b.cards);msg+='恩赦'}else if(a.s===3&&b.s===3){g.chips=g.chips.map((n,p)=>n-g.bet[p]);clear(0,a.cards,true);clear(1,b.cards,true);msg+='消滅'}else{clear(0,a.cards);clear(1,b.cards);msg+='DRAW'}finish(msg)}
-function finish(msg){for(const id of g.hidden)if(g.discard.some(c=>c.id===id))g.pub.add(id);g.hidden=[];g.result=msg;say(msg);g.phase=g.chips.some(n=>n<=0)?'END':'RESULT';render()}
+function fight(i){
+  if(revealing||g.phase!=='SHOW')return;
+  const a=options(g.h[0])[i],b=g.cpuOption;
+  if(!a||!b)return;
+  const groups=[a,b].map((o,p)=>({p,cards:o.cards,used:label(o),singleFromTwo:g.h[p].length===2&&o.cards.length===1}));
+  revealCards(groups,a.r!==undefined||b.r!==undefined?'SPECIAL ROLE':'BATTLE',()=>resolveFight(a,b));
+}
+function resolveFight(a,b){let v=cmp(a,b),msg=label(a)+' VS '+label(b)+'：';if(v){let w=v>0?0:1;transfer(w,Math.abs(v)===2?g.chips[1-w]:g.bet[1-w]);clear(w,(w?b:a).cards,true);clear(1-w,(w?a:b).cards);msg+=(w?'CPU':'YOU')+(Math.abs(v)===2?' 強制勝利':' 勝利')}else if(a.r!==undefined&&b.r!==undefined){if(g.chips[0]!==g.chips[1])transfer(g.chips[0]<g.chips[1]?0:1,1);clear(0,a.cards);clear(1,b.cards);msg+='恩赦'}else if(a.s===3&&b.s===3){g.chips=g.chips.map((n,p)=>n-g.bet[p]);clear(0,a.cards,true);clear(1,b.cards,true);msg+='消滅'}else{clear(0,a.cards);clear(1,b.cards);msg+='DRAW'}return finish(msg)}
+function finish(msg){
+  const exposed=g.discard.filter(c=>g.hidden.includes(c.id));
+  for(const c of exposed)g.pub.add(c.id);
+  g.hidden=[];
+  g.result=msg;say(msg);g.phase=g.chips.some(n=>n<=0)?'END':'RESULT';render();
+  if(exposed.length){
+    const showDiscards=()=>revealCards([{cards:exposed}],'スケルトン',()=>'公開破棄');
+    if(revealing)afterReveal=showDiscards;
+    else showDiscards();
+  }
+  return msg;
+}
 function target(k){if(!available(0).includes(k))return;if(['snipe','coffin','recycle'].includes(k)){g.target=k;render()}else use(0,k)}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function legacyArt(c){return '<span class="card s'+c.s+'"><b>'+c.n+'</b><span>'+S[c.s]+'</span><img src="soul_final_'+['sun','moon','star','reaper'][c.s]+'.png" onerror="this.remove()" alt=""><strong>'+c.n+'</strong></span>'}
@@ -671,5 +711,47 @@ function modal(h){const d=document.createElement('dialog');d.innerHTML=h+button(
 function publicView(){modal('<h2>公開破棄 '+g.pub.size+'</h2><div class="scrollcards">'+g.discard.filter(c=>g.pub.has(c.id)).map(art).join('')+'</div><h2>除外</h2><div class="scrollcards">'+g.out.map(art).join('')+'</div>')}
 function logView(){modal('<h2>対戦ログ</h2>'+g.log.map(x=>'<p>'+esc(x)+'</p>').join(''))}
 function rules(){modal('<h2>ルール</h2><p>太陽＞月＞星＞太陽。同シンボルは大きい数字。死神1・9は通常に勝つが太陽9・1に負ける。死神9対1は強制勝利、同じ死神はBET消滅。</p><p>同数字の通常2枚は合計（最大9）し構成シンボルを選ぶ。特殊役同士は相性表に従う。同役は恩赦。</p>'+ROLE_CARDS.map((a,i)=>'<p>'+R[i]+' '+a.map(name).join('＋')+'</p>').join('')+'<table><tr><th>役</th>'+RSHORT.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+M.map((a,i)=>'<tr><th>'+RSHORT[i]+'</th>'+a.map(v=>'<td>'+(v>0?'○':v<0?'×':'＝')+'</td>').join('')+'</tr>').join('')+'</table>'+ITEMS.map(x=>'<p>'+x[1]+'：'+x[3]+'</p>').join(''))}
+
+let revealing=false, afterReveal=null;
+function revealCards(groups,title,resolve,resume){
+  if(testing){resolve();resume?.();return}
+  if(revealing)return;
+  revealing=true;
+  afterReveal=resume;
+  const el=document.createElement('div');el.className='reveal-layer table-reveal strategy-reveal';const roleGroup=groups.find(x=>R.includes(x.used));if(roleGroup){el.classList.add('role-reveal','role-'+R.indexOf(roleGroup.used));el.style.setProperty('--role-color',['#ffb94e','#9bb8ff','#e6b8ff','#da8cff','#ed6d85','#70d8ff','#b5a9ff'][R.indexOf(roleGroup.used)])}el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label',title);
+  el.tabIndex=-1;
+  const side=x=>{
+    const faces=x.clues?x.clues.map(clue=>`<span class="reveal-clue">${esc(clue)}</span>`):x.cards.map(art);
+    return `<div class="reveal-side ${x.p===1?'cpu':'you'} ${R.includes(x.used)?'special-role-side role-motion-'+R.indexOf(x.used):''}">
+      ${x.p===undefined?'':`<label>${x.p?'CPU':'YOU'}</label>`}
+      <div class="reveal-cards">${faces.map(face=>`<div class="flipcard ${x.singleFromTwo?'active-reveal-card':''}"><div class="flipinner"><div class="flipface flipback" aria-label="裏向きカード"></div><div class="flipface flipfront">${face}</div></div></div>`).join('')}</div><div class="used-label"></div>
+    </div>`;
+  };
+  el.innerHTML=`<div class="reveal-stage"><div class="reveal-title">${title}</div><div class="reveal-row">${groups.map(side).join('<div class="reveal-vs">VS</div>')}</div><div class="reveal-result" aria-live="polite"></div><button class="reveal-next primary" type="button">閉じる / 結果へ</button></div>`;
+  const app=document.getElementById('app');
+  app.inert=true;
+  document.body.appendChild(el);
+  el.focus();
+  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1550;
+  setTimeout(()=>{
+    const message=resolve();
+    const result=el.querySelector('.reveal-result');
+    result.textContent=message;
+    el.querySelectorAll('.used-label').forEach((n,i)=>n.textContent=groups[i].used||'');
+    result.classList.add('visible');
+    const close=el.querySelector('.reveal-next');
+    close.classList.add('visible');
+    close.focus();
+    close.onclick=()=>{
+      el.remove();
+      app.inert=false;
+      revealing=false;
+      const nextStep=afterReveal;
+      afterReveal=null;
+      nextStep?.();
+    };
+  },delay);
+}
 
 setup();</script></body></html>
